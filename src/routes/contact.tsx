@@ -66,7 +66,8 @@ function ContactPage() {
       <SiteHeader />
       <main className="flex-1">
         <section className="bg-gradient-navy text-navy-foreground">
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16">
+          {/* THE FIX: Reduced py-12 to py-8 on mobile to save space */}
+          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-16">
             <p className="text-xs font-600 uppercase tracking-wider text-accent">Get in touch</p>
             <h1 className="mt-2 font-display text-3xl font-700 sm:text-4xl md:text-5xl">Request Bulk Pricing</h1>
             <p className="mt-3 max-w-2xl text-navy-foreground/75">
@@ -76,12 +77,15 @@ function ContactPage() {
           </div>
         </section>
 
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:grid lg:grid-cols-[1fr_1.4fr] lg:gap-10">
+        {/* THE FIX: Reduced py-10 to py-8 on mobile */}
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-14 lg:grid lg:grid-cols-[1fr_1.4fr] lg:gap-10">
+          
           {/* Contact details */}
           <div className="space-y-4">
+            {/* THE FIX: Reduced p-5 to p-4 on mobile for all cards */}
             <a
               href={SHOP.phoneHref}
-              className="flex items-center gap-4 rounded-xl bg-gradient-navy p-5 text-navy-foreground shadow-card transition-transform hover:-translate-y-0.5"
+              className="flex items-center gap-4 rounded-xl bg-gradient-navy p-4 sm:p-5 text-navy-foreground shadow-card transition-transform hover:-translate-y-0.5"
             >
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-accent">
                 <Phone className="h-6 w-6" />
@@ -96,7 +100,7 @@ function ContactPage() {
               href={SHOP.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-4 rounded-xl border border-success/30 bg-success/10 p-5 transition-transform hover:-translate-y-0.5"
+              className="flex items-center gap-4 rounded-xl border border-success/30 bg-success/10 p-4 sm:p-5 transition-transform hover:-translate-y-0.5"
             >
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-success text-success-foreground">
                 <MessageCircle className="h-6 w-6" />
@@ -107,7 +111,7 @@ function ContactPage() {
               </span>
             </a>
 
-            <div className="rounded-xl border border-border bg-card p-5 shadow-card">
+            <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-card">
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
                 <div>
@@ -135,9 +139,10 @@ function ContactPage() {
           </div>
 
           {/* Form */}
-          <div className="mt-8 lg:mt-0">
+          {/* THE FIX: Increased mt-8 to mt-10 to add a clear visual break between cards and the form on mobile */}
+          <div className="mt-10 lg:mt-0">
             {submitted ? (
-              <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-success/30 bg-success/10 p-10 text-center">
+              <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-success/30 bg-success/10 p-8 sm:p-10 text-center">
                 <span className="grid h-16 w-16 place-items-center rounded-full bg-success text-success-foreground">
                   <CheckCircle2 className="h-8 w-8" />
                 </span>
@@ -152,46 +157,47 @@ function ContactPage() {
                 </Button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8">
-  <h2 className="font-display text-2xl font-700 text-navy">Tell us what you need</h2>
-  <p className="mt-1 text-sm text-muted-foreground">Fields marked * are required.</p>
+              // THE FIX: Reduced form padding from p-6 to p-5 on mobile to maximize horizontal space
+              <form onSubmit={handleSubmit} className="rounded-2xl border border-border bg-card p-5 sm:p-8 shadow-card">
+                <h2 className="font-display text-2xl font-700 text-navy">Tell us what you need</h2>
+                <p className="mt-1 text-sm text-muted-foreground">Fields marked * are required.</p>
 
-  <div className="mt-6 grid gap-5 sm:grid-cols-2">
-    <div className="space-y-2">
-      <Label htmlFor="business">Business / Garage name *</Label>
-      <Input id="business" required placeholder="e.g. Apex Auto Workshop" />
-    </div>
-    <div className="space-y-2">
-      <Label htmlFor="contact">Contact person *</Label>
-      <Input id="contact" required placeholder="Full name" />
-    </div>
-    <div className="space-y-2">
-      <Label htmlFor="phone">Phone number *</Label>
-      <Input id="phone" type="tel" required placeholder={SHOP.phone} />
-    </div>
-    <div className="space-y-2">
-      <Label htmlFor="email">Email</Label>
-      <Input id="email" type="email" placeholder="you@business.com" />
-    </div>
-    
-    {/* Needs/Message block spans both columns so it looks clean */}
-    <div className="space-y-2 sm:col-span-2">
-      <Label htmlFor="needs">Specific needs / message</Label>
-      <Textarea
-        id="needs"
-        rows={4}
-        placeholder="Packaging sizes, delivery location, account setup, OEM specs required…"
-      />
-    </div>
-  </div>
+                <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="business">Business / Garage name *</Label>
+                    {/* THE FIX: Added h-11 to all inputs for Apple-standard touch sizing */}
+                    <Input id="business" required placeholder="e.g. Apex Auto Workshop" className="h-11" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="contact">Contact person *</Label>
+                    <Input id="contact" required placeholder="Full name" className="h-11" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="phone">Phone number *</Label>
+                    <Input id="phone" type="tel" required placeholder={SHOP.phone} className="h-11" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input id="email" type="email" placeholder="you@business.com" className="h-11" />
+                  </div>
+                  
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label htmlFor="needs">Specific needs / message</Label>
+                    <Textarea
+                      id="needs"
+                      rows={4}
+                      placeholder="Packaging sizes, delivery location, account setup, OEM specs required…"
+                    />
+                  </div>
+                </div>
 
-  <Button type="submit" variant="accent" size="lg" className="mt-6 w-full sm:w-auto">
-    <Send className="h-4 w-4" /> Send Quote Request
-  </Button>
-  <p className="mt-3 text-xs text-muted-foreground">
-    This is a B2B enquiry form. No payment is taken — we respond with account-based trade pricing.
-  </p>
-</form>
+                <Button type="submit" variant="accent" size="lg" className="mt-6 w-full sm:w-auto h-12">
+                  <Send className="h-4 w-4 mr-2" /> Send Quote Request
+                </Button>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  This is a B2B enquiry form. No payment is taken — we respond with account-based trade pricing.
+                </p>
+              </form>
             )}
           </div>
         </div>
