@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { SHOP } from "@/data/products";
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
+import { cn } from "@/lib/utils"; // <-- Added this to handle the border math!
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -48,7 +49,6 @@ function Home() {
 
   useEffect(() => {
     const fetchFeatured = async () => {
-      // Grab exactly 4 in-stock products from Supabase
       const { data } = await supabase
         .from('products')
         .select('*')
@@ -57,7 +57,6 @@ function Home() {
         .limit(4);
 
       if (data) {
-        // Format them so the homepage product cards don't break
         const formattedProducts = data.map((p: any) => ({
           id: p.id,
           name: p.name,
@@ -125,9 +124,23 @@ function Home() {
           </div>
 
           <div className="relative border-t border-navy-foreground/10 bg-navy/40 backdrop-blur">
-            <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-navy-foreground/10 px-4 sm:px-6 md:grid-cols-4">
-              {STATS.map((s) => (
-                <div key={s.label} className="px-3 py-6 text-center sm:px-6">
+            {/* THE FIX: Removed divide-x, added custom border logic to the items below */}
+            <div className="mx-auto grid max-w-7xl grid-cols-2 px-4 sm:px-6 md:grid-cols-4">
+              {STATS.map((s, index) => (
+                <div 
+                  key={s.label} 
+                  className={cn(
+                    "px-3 py-6 text-center sm:px-6 border-navy-foreground/10",
+                    // Item 1 (Top Left): Bottom + Right border on mobile. No bottom border on laptop.
+                    index === 0 && "border-b border-r md:border-b-0",
+                    // Item 2 (Top Right): Bottom border on mobile. Right border on laptop.
+                    index === 1 && "border-b md:border-b-0 md:border-r",
+                    // Item 3 (Bottom Left): Right border always.
+                    index === 2 && "border-r",
+                    // Item 4 (Bottom Right): Never any borders.
+                    index === 3 && ""
+                  )}
+                >
                   <div className="font-display text-2xl font-700 text-accent sm:text-3xl">{s.value}</div>
                   <div className="mt-1 text-xs text-navy-foreground/70 sm:text-sm">{s.label}</div>
                 </div>
