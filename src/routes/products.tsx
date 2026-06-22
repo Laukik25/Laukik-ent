@@ -152,12 +152,10 @@ function ProductsPage() {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main className="flex-1">
-        {/* Page header - UPDATED: Reduced padding on mobile (py-8 instead of py-12) */}
         <section className="bg-gradient-navy text-navy-foreground">
           <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-16">
             <p className="text-xs font-600 uppercase tracking-wider text-accent">Digital Catalog</p>
             <h1 className="mt-2 font-display text-3xl font-700 sm:text-4xl md:text-5xl">Wholesale Lubricant Range</h1>
-            {/* UPDATED: Hidden the long description text on tiny screens to save space */}
             <p className="mt-3 hidden sm:block max-w-2xl text-navy-foreground/75">
               Filter by the specs that matter in the bay. Pricing is account-based — call or request a quote
               for any product.
@@ -165,9 +163,7 @@ function ProductsPage() {
           </div>
         </section>
 
-        {/* UPDATED: Reduced top padding on mobile (py-4 instead of py-8) */}
         <div className="mx-auto max-w-7xl px-4 py-4 sm:py-8 sm:px-6 lg:grid lg:grid-cols-[260px_1fr] lg:gap-8">
-          {/* Desktop sidebar */}
           <aside className="hidden lg:block">
             <div className="sticky top-20 rounded-xl border border-border bg-card p-5 shadow-card">
               <div className="flex items-center justify-between">
@@ -187,7 +183,6 @@ function ProductsPage() {
           </aside>
 
           <div>
-            {/* Search + mobile filter trigger - UPDATED: Forced side-by-side row on mobile */}
             <div className="mb-6 flex flex-row items-center gap-2 sm:gap-3">
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -214,7 +209,12 @@ function ProductsPage() {
             </p>
 
             {isLoading ? (
-              <div className="py-12 text-center text-muted-foreground">Loading catalog...</div>
+              <div className="grid grid-cols-1 gap-4 sm:gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {/* Renders 6 sleek skeleton cards while loading */}
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <ProductSkeleton key={i} />
+                ))}
+              </div>
             ) : filtered.length > 0 ? (
               <div className="grid grid-cols-1 gap-4 sm:gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {filtered.map((p) => (
@@ -232,7 +232,6 @@ function ProductsPage() {
         </div>
       </main>
 
-      {/* Mobile filter drawer (Untouched, behaves beautifully) */}
       {mobileFilters && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-navy/50 backdrop-blur-sm" onClick={() => setMobileFilters(false)} />
@@ -259,6 +258,36 @@ function ProductsPage() {
       )}
 
       <SiteFooter />
+    </div>
+  );
+}
+
+// ----------------------------------------------------
+// THE NEW SKELETON COMPONENT
+// ----------------------------------------------------
+function ProductSkeleton() {
+  return (
+    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card animate-pulse">
+      <div className="h-48 sm:h-auto sm:aspect-square w-full bg-slate-200 shrink-0 border-b border-border/30" />
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="h-3 w-1/3 bg-slate-200 rounded mb-2" />
+        <div className="h-6 w-3/4 bg-slate-200 rounded mb-4" />
+        <div className="h-4 w-full bg-slate-200 rounded mb-1" />
+        <div className="h-4 w-5/6 bg-slate-200 rounded" />
+        
+        <div className="mt-auto pt-4">
+          <div className="h-3 w-1/2 bg-slate-200 rounded mb-3" />
+          <div className="flex gap-2">
+            <div className="h-6 w-12 bg-slate-200 rounded-md" />
+            <div className="h-6 w-16 bg-slate-200 rounded-md" />
+          </div>
+          <div className="mt-5 flex flex-col gap-2 pt-1">
+            <div className="h-10 w-full bg-slate-200 rounded-md" />
+            <div className="h-10 w-full bg-slate-200 rounded-md" />
+            <div className="h-10 w-full bg-slate-200 rounded-md" />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
