@@ -28,8 +28,8 @@ export const PRODUCTS: Product[] = [
 export const SHOP = {
   name: "Laukik Enterprises",
   phone: "+91 9226471258",
-  phoneHref: "tel:0241 2343119",
-  whatsapp: "https://wa.me/15550142200",
+  phoneHref: "tel:+919226471258",
+  whatsapp: "https://wa.me/message/2RVPUKDLUUHNM1",
   email: "shitalluniya5@gmail.com",
   address: "shop 3/4 basement, amardeep complex, Laltaki, Sarjepura Rd, beside moolchand mill, Tarakpur, Ahilyanagar, Maharashtra 414001",
 };
