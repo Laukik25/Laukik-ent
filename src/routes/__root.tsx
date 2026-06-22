@@ -8,6 +8,8 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { Toaster } from "sonner";
+import { ThemeProvider } from "@/components/theme-provider"; // <-- CRITICAL FIX: The missing import!
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -115,7 +117,8 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body>
+      {/* THE FIX: Added bg-background and text-foreground so the floor changes color! */}
+      <body className="bg-background text-foreground min-h-screen">
         {children}
         <Scripts />
       </body>
@@ -128,8 +131,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      {/* THE FIX: Wrapped the app in the ThemeProvider so Dark Mode works everywhere */}
+      <ThemeProvider defaultTheme="light" storageKey="laukik-theme">
+        <Outlet />
+        <Toaster position="bottom-right" richColors />
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

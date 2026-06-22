@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SHOP } from "@/data/products";
+import { toast } from "sonner"; // <-- Added Sonner Import
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -42,10 +43,12 @@ function ContactPage() {
        { business, contact, phone, email, needs, status: 'New' }
      ]);
 
+     // THE FIX: Replaced alerts with toast notifications
      if (error) {
        console.error("Error sending lead:", error);
-       alert("Failed to send quote request. Please try again.");
+       toast.error("Failed to send quote request. Please try again.");
      } else {
+       toast.success("Quote request sent successfully!");
        e.currentTarget.reset(); 
        setSubmitted(true);
      }
@@ -68,10 +71,7 @@ function ContactPage() {
 
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:py-14 lg:grid lg:grid-cols-[1fr_1.4fr] lg:gap-10">
           
-          {/* THE FIX: Restructured the entire left column to be massively more compact on mobile */}
           <div className="space-y-4 sm:space-y-6">
-            
-            {/* Side-by-Side App-Style Buttons on Mobile */}
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <a
                 href={SHOP.phoneHref}
@@ -98,7 +98,6 @@ function ContactPage() {
               </a>
             </div>
 
-            {/* Streamlined Details Card */}
             <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
@@ -126,7 +125,6 @@ function ContactPage() {
             </div>
           </div>
 
-          {/* Form */}
           <div className="mt-8 lg:mt-0">
             {submitted ? (
               <div className="flex h-full flex-col items-center justify-center rounded-xl border border-success/30 bg-success/10 p-8 text-center">

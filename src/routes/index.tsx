@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { SHOP } from "@/data/products";
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
-import { cn } from "@/lib/utils"; // <-- Added this to handle the border math!
+import { cn } from "@/lib/utils"; 
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -78,26 +78,26 @@ function Home() {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main className="flex-1">
-        {/* Hero */}
-        <section className="relative overflow-hidden bg-gradient-hero text-navy-foreground">
+        <section className="relative overflow-hidden bg-gradient-hero dark:bg-none dark:bg-background text-navy-foreground dark:text-foreground">
           <img
             src={heroEngine}
             alt="Motor oil poured into an engine"
             width={1600}
             height={1000}
-            className="absolute inset-0 h-full w-full object-cover opacity-35"
+            className="absolute inset-0 h-full w-full object-cover opacity-35 dark:opacity-20"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/80 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/80 to-transparent dark:from-background dark:via-background/90 dark:to-transparent" />
+          
           <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 md:py-28 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <span className="inline-flex items-center gap-2 rounded-full border border-navy-foreground/20 bg-navy-foreground/5 px-3 py-1 text-xs font-600 uppercase tracking-wider backdrop-blur">
+              <span className="inline-flex items-center gap-2 rounded-full border border-navy-foreground/20 bg-navy-foreground/5 px-3 py-1 text-xs font-600 uppercase tracking-wider backdrop-blur dark:border-white/10 dark:bg-white/5">
                 <span className="h-2 w-2 rounded-full bg-accent" /> Authorized Wholesale Distributor
               </span>
               <h1 className="mt-5 max-w-2xl font-display text-4xl font-700 leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
                 Premium Valvoline lubricants.{" "}
                 <span className="text-accent">Bulk supply</span> for the trade.
               </h1>
-              <p className="mt-5 max-w-xl text-base text-navy-foreground/75 sm:text-lg">
+              <p className="mt-5 max-w-xl text-base text-navy-foreground/75 sm:text-lg dark:text-muted-foreground">
                 We supply garages, fleets and industrial operators with genuine Valvoline oils by the
                 case, drum and IBC. No carts, no public pricing — just a fast quote and reliable delivery.
               </p>
@@ -107,13 +107,13 @@ function Home() {
                     <Phone className="h-5 w-5" /> Call for Bulk Pricing
                   </a>
                 </Button>
-                <Button asChild variant="outlineLight" size="xl">
+                <Button asChild variant="outlineLight" size="xl" className="dark:border-white/20 dark:text-foreground dark:hover:bg-white/5">
                   <Link to="/products">
                     Browse Catalog <ArrowRight className="h-5 w-5" />
                   </Link>
                 </Button>
               </div>
-              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-navy-foreground/70">
+              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-navy-foreground/70 dark:text-muted-foreground">
                 {["OEM-approved stock", "Trade accounts welcome", "Fast quote turnaround"].map((t) => (
                   <span key={t} className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4 text-accent" /> {t}
@@ -123,39 +123,33 @@ function Home() {
             </div>
           </div>
 
-          <div className="relative border-t border-navy-foreground/10 bg-navy/40 backdrop-blur">
-            {/* THE FIX: Removed divide-x, added custom border logic to the items below */}
+          <div className="relative border-t border-navy-foreground/10 bg-navy/40 backdrop-blur dark:bg-background/80 dark:border-white/5">
             <div className="mx-auto grid max-w-7xl grid-cols-2 px-4 sm:px-6 md:grid-cols-4">
               {STATS.map((s, index) => (
                 <div 
                   key={s.label} 
                   className={cn(
-                    "px-3 py-6 text-center sm:px-6 border-navy-foreground/10",
-                    // Item 1 (Top Left): Bottom + Right border on mobile. No bottom border on laptop.
+                    "px-3 py-6 text-center sm:px-6 border-navy-foreground/10 dark:border-white/5",
                     index === 0 && "border-b border-r md:border-b-0",
-                    // Item 2 (Top Right): Bottom border on mobile. Right border on laptop.
                     index === 1 && "border-b md:border-b-0 md:border-r",
-                    // Item 3 (Bottom Left): Right border always.
                     index === 2 && "border-r",
-                    // Item 4 (Bottom Right): Never any borders.
                     index === 3 && ""
                   )}
                 >
                   <div className="font-display text-2xl font-700 text-accent sm:text-3xl">{s.value}</div>
-                  <div className="mt-1 text-xs text-navy-foreground/70 sm:text-sm">{s.label}</div>
+                  <div className="mt-1 text-xs text-navy-foreground/70 sm:text-sm dark:text-muted-foreground">{s.label}</div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Features */}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20">
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((f) => (
               <div
                 key={f.title}
-                className="rounded-xl border border-border bg-card p-6 shadow-card transition-colors hover:border-primary/40"
+                className="rounded-xl border border-border bg-card p-6 shadow-card transition-colors hover:border-primary/40 dark:bg-gradient-to-b dark:from-white/[0.03] dark:to-transparent dark:border-white/[0.05]"
               >
                 <span className="grid h-11 w-11 place-items-center rounded-lg bg-secondary text-primary">
                   <f.icon className="h-6 w-6" />
@@ -167,7 +161,6 @@ function Home() {
           </div>
         </section>
 
-        {/* Featured products */}
         <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 md:pb-20">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -185,20 +178,19 @@ function Home() {
           </div>
         </section>
 
-        {/* CTA */}
         <section className="mx-auto max-w-7xl px-4 pb-4 sm:px-6">
-          <div className="overflow-hidden rounded-2xl bg-gradient-navy px-6 py-12 text-center text-navy-foreground shadow-elevated sm:px-12 sm:py-16">
-            <h2 className="mx-auto max-w-2xl font-display text-3xl font-700 sm:text-4xl">
+          <div className="overflow-hidden rounded-2xl bg-gradient-navy px-6 py-12 text-center text-navy-foreground shadow-elevated sm:px-12 sm:py-16 dark:bg-none dark:bg-card dark:border dark:border-white/5 dark:shadow-[0_8px_30px_rgb(0,0,0,0.8)]">
+            <h2 className="mx-auto max-w-2xl font-display text-3xl font-700 sm:text-4xl dark:text-foreground">
               Ready to set up a wholesale account?
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-navy-foreground/75">
+            <p className="mx-auto mt-4 max-w-xl text-navy-foreground/75 dark:text-muted-foreground">
               Tell us your volumes and we'll come back with trade pricing within one business day.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Button asChild variant="hero" size="xl">
                 <a href={SHOP.phoneHref}><Phone className="h-5 w-5" /> {SHOP.phone}</a>
               </Button>
-              <Button asChild variant="outlineLight" size="xl">
+              <Button asChild variant="outlineLight" size="xl" className="dark:border-white/20 dark:text-foreground dark:hover:bg-white/5">
                 <Link to="/contact">Request a Quote</Link>
               </Button>
             </div>

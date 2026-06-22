@@ -61,27 +61,18 @@ function AdminPage() {
     fetchLeads();
   }, []);
 
-  // 👇 NEW: Update Status Function 👇
   const updateStatus = async (id: string, newStatus: Status) => {
-    // 1. Update the UI instantly so it feels fast
     setLeads(leads.map(l => l.id === id ? { ...l, status: newStatus } : l));
-    
-    // 2. Update the database in the background
     const { error } = await supabase.from('leads').update({ status: newStatus }).eq('id', id);
     if (error) {
       alert("Failed to update status. Please try again.");
     }
   };
 
-  // 👇 NEW: Delete Lead Function 👇
   const deleteLead = async (id: string) => {
     const isConfirmed = window.confirm("Are you sure you want to permanently delete this lead?");
     if (!isConfirmed) return;
-
-    // 1. Remove from UI instantly
     setLeads(leads.filter(l => l.id !== id));
-
-    // 2. Remove from database
     const { error } = await supabase.from('leads').delete().eq('id', id);
     if (error) {
       alert("Failed to delete lead.");
@@ -108,9 +99,6 @@ function AdminPage() {
     { label: "Conversion", value: leads.length ? `${Math.round((leads.filter(l => l.status === "Won").length / leads.length) * 100)}%` : "0%", icon: TrendingUp, tone: "text-navy" },
   ];
 
-  // ==========================================
-  // VIEW 1: THE PDF QUOTE GENERATOR (FULL SCREEN)
-  // ==========================================
   if (quotingLead) {
     return (
       <div className="min-h-screen bg-muted/40 p-4 sm:p-8 flex justify-center print:bg-white print:p-0 print:block">
@@ -199,15 +187,11 @@ function AdminPage() {
     );
   }
 
-  // ==========================================
-  // VIEW 2: THE NORMAL DASHBOARD
-  // ==========================================
   return (
     <AdminShell title="Lead Inbox" subtitle="Manage incoming bulk pricing enquiries">
-      {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border border-border bg-card p-5 shadow-card">
+          <div key={s.label} className="rounded-xl border border-border bg-card p-5 shadow-card dark:bg-white/5 dark:border-white/10">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">{s.label}</p>
               <s.icon className={cn("h-5 w-5", s.tone)} />
@@ -217,16 +201,15 @@ function AdminPage() {
         ))}
       </div>
 
-      {/* Table card */}
-      <div className="rounded-xl border border-border bg-card shadow-card overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-xl border border-border bg-card shadow-card overflow-hidden dark:bg-white/5 dark:border-white/10">
+        <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
           <div className="relative sm:w-72">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search business or phone…"
-              className="pl-9"
+              className="pl-9 dark:bg-black/20 dark:border-white/10"
             />
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -236,7 +219,10 @@ function AdminPage() {
                 onClick={() => setFilter(f)}
                 className={cn(
                   "rounded-md px-3 py-1.5 text-xs font-600 transition-colors",
-                  filter === f ? "bg-navy text-navy-foreground" : "bg-secondary text-muted-foreground hover:text-foreground",
+                  /* THE FIX: Replaced the clashing background colors with beautiful dark mode overrides */
+                  filter === f 
+                    ? "bg-navy text-navy-foreground dark:bg-white/20 dark:text-white" 
+                    : "bg-secondary text-muted-foreground hover:text-foreground dark:bg-white/5 dark:text-muted-foreground dark:hover:text-white dark:hover:bg-white/10",
                 )}
               >
                 {f}
@@ -245,11 +231,10 @@ function AdminPage() {
           </div>
         </div>
 
-        {/* Desktop table */}
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-border text-xs uppercase tracking-wider text-muted-foreground bg-muted/20">
+              <tr className="border-b border-border text-xs uppercase tracking-wider text-muted-foreground bg-muted/20 dark:border-white/10 dark:bg-black/20">
                 <th className="px-5 py-3 font-600">Business Details</th>
                 <th className="px-5 py-3 font-600">Phone & Email</th>
                 <th className="px-5 py-3 font-600">Customer Needs</th>
@@ -259,7 +244,7 @@ function AdminPage() {
             </thead>
             <tbody>
               {filtered.map((l) => (
-                <tr key={l.id} className="border-b border-border last:border-0 transition-colors hover:bg-muted/50">
+                <tr key={l.id} className="border-b border-border last:border-0 transition-colors hover:bg-muted/50 dark:border-white/10 dark:hover:bg-white/5">
                   <td className="px-5 py-4">
                     <div className="font-600 text-foreground">{l.business}</div>
                     <div className="text-xs text-muted-foreground">Attn: {l.contact}</div>
@@ -274,24 +259,23 @@ function AdminPage() {
                     </div>
                   </td>
                   <td className="px-5 py-4">
-                    {/* THE FIX: Native Select styled as a Badge */}
                     <select
                       value={l.status}
                       onChange={(e) => updateStatus(l.id, e.target.value as Status)}
                       className={cn(
-                        "h-7 rounded-full border px-2.5 text-xs font-600 outline-none cursor-pointer appearance-none transition-colors text-center",
+                        "h-7 rounded-full border px-2.5 text-xs font-600 outline-none cursor-pointer appearance-none transition-colors text-center dark:bg-transparent dark:text-white dark:border-white/20",
                         STATUS_STYLES[l.status as Status]
                       )}
                     >
-                      <option value="New">New</option>
-                      <option value="Contacted">Contacted</option>
-                      <option value="Quoted">Quoted</option>
-                      <option value="Won">Won</option>
+                      <option value="New" className="dark:bg-background">New</option>
+                      <option value="Contacted" className="dark:bg-background">Contacted</option>
+                      <option value="Quoted" className="dark:bg-background">Quoted</option>
+                      <option value="Won" className="dark:bg-background">Won</option>
                     </select>
                   </td>
                   <td className="px-5 py-4 text-right">
                     <div className="flex justify-end gap-2">
-                      <Button asChild variant="outline" size="sm" className="h-8 w-8 p-0">
+                      <Button asChild variant="outline" size="sm" className="h-8 w-8 p-0 dark:border-white/10 dark:hover:bg-white/10">
                         <a href={`tel:${l.phone.replace(/[^+\d]/g, "")}`} title="Call Customer"><Phone className="h-3.5 w-3.5" /></a>
                       </Button>
                       <Button onClick={() => setQuotingLead(l)} variant="accent" size="sm" className="h-8 px-2.5">
@@ -301,7 +285,7 @@ function AdminPage() {
                         onClick={() => deleteLead(l.id)} 
                         variant="outline" 
                         size="sm" 
-                        className="h-8 w-8 p-0 border-transparent text-red-500 hover:bg-red-50 hover:border-red-200 hover:text-red-700"
+                        className="h-8 w-8 p-0 border-transparent text-red-500 hover:bg-red-50 hover:border-red-200 hover:text-red-700 dark:hover:bg-red-500/20 dark:hover:border-red-500/30"
                         title="Delete Lead"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -314,8 +298,7 @@ function AdminPage() {
           </table>
         </div>
 
-        {/* Mobile cards */}
-        <div className="divide-y divide-border md:hidden">
+        <div className="divide-y divide-border md:hidden dark:divide-white/10">
           {filtered.map((l) => (
             <div key={l.id} className="p-4">
               <div className="flex items-start justify-between gap-3">
@@ -323,22 +306,21 @@ function AdminPage() {
                   <p className="truncate font-600 text-foreground">{l.business}</p>
                   <p className="text-xs text-muted-foreground">{l.contact}</p>
                 </div>
-                {/* THE FIX: Native Select styled as a Badge for mobile */}
                 <select
                   value={l.status}
                   onChange={(e) => updateStatus(l.id, e.target.value as Status)}
                   className={cn(
-                    "h-7 rounded-full border px-2.5 text-xs font-600 outline-none cursor-pointer appearance-none transition-colors text-center shrink-0",
+                    "h-7 rounded-full border px-2.5 text-xs font-600 outline-none cursor-pointer appearance-none transition-colors text-center shrink-0 dark:bg-transparent dark:text-white dark:border-white/20",
                     STATUS_STYLES[l.status as Status]
                   )}
                 >
-                  <option value="New">New</option>
-                  <option value="Contacted">Contacted</option>
-                  <option value="Quoted">Quoted</option>
-                  <option value="Won">Won</option>
+                  <option value="New" className="dark:bg-background">New</option>
+                  <option value="Contacted" className="dark:bg-background">Contacted</option>
+                  <option value="Quoted" className="dark:bg-background">Quoted</option>
+                  <option value="Won" className="dark:bg-background">Won</option>
                 </select>
               </div>
-              <div className="mt-3 grid grid-cols-1 gap-2 text-sm bg-muted/20 p-2.5 rounded-lg border border-border/50">
+              <div className="mt-3 grid grid-cols-1 gap-2 text-sm bg-muted/20 p-2.5 rounded-lg border border-border/50 dark:bg-black/20 dark:border-white/10">
                 <div>
                   <p className="text-[10px] font-600 uppercase tracking-wider text-muted-foreground">Contact</p>
                   <p className="text-foreground">{l.phone}</p>
@@ -349,7 +331,7 @@ function AdminPage() {
                 </div>
               </div>
               <div className="mt-3 flex gap-2 w-full">
-                <Button asChild variant="outline" size="sm" className="flex-1">
+                <Button asChild variant="outline" size="sm" className="flex-1 dark:border-white/10 dark:hover:bg-white/10">
                   <a href={`tel:${l.phone.replace(/[^+\d]/g, "")}`}><Phone className="h-3.5 w-3.5 mr-1.5" /> Call</a>
                 </Button>
                 <Button onClick={() => setQuotingLead(l)} variant="accent" size="sm" className="flex-1">
@@ -359,7 +341,7 @@ function AdminPage() {
                   onClick={() => deleteLead(l.id)} 
                   variant="outline" 
                   size="sm" 
-                  className="px-2.5 border-transparent text-red-500 hover:bg-red-50 hover:border-red-200 hover:text-red-700"
+                  className="px-2.5 border-transparent text-red-500 hover:bg-red-50 hover:border-red-200 hover:text-red-700 dark:hover:bg-red-500/20 dark:hover:border-red-500/30"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>

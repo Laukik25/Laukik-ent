@@ -22,11 +22,11 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated">
-      
-      <div className="relative h-48 sm:h-auto sm:aspect-square w-full overflow-hidden bg-slate-50 shrink-0 border-b border-border/30 flex items-center justify-center">
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated dark:bg-gradient-to-b dark:from-white/[0.03] dark:to-transparent dark:border-white/[0.05]">
+      <div className="relative h-48 sm:h-auto sm:aspect-square w-full overflow-hidden bg-slate-50 shrink-0 border-b border-border/30 flex items-center justify-center dark:bg-white/5 dark:border-white/5">
         
-        <span className="absolute left-3 top-3 z-10 rounded-md bg-navy px-2 py-1 font-display text-xs font-600 tracking-wide text-navy-foreground shadow-sm">
+        {/* THE FIX: Added dark mode glass styling directly to this badge */}
+        <span className="absolute left-3 top-3 z-10 rounded-md bg-navy px-2 py-1 font-display text-xs font-600 tracking-wide text-navy-foreground shadow-sm dark:bg-white/15 dark:text-white dark:backdrop-blur-md">
           {product.viscosity}
         </span>
         <span className="absolute right-3 top-3 z-10 rounded-md bg-accent/95 px-2 py-1 text-[10px] font-600 uppercase tracking-wider text-accent-foreground shadow-sm">
@@ -61,7 +61,7 @@ export function ProductCard({ product }: { product: Product }) {
           <div className="mt-2 flex flex-wrap gap-1.5">
             {product.sizes && product.sizes.length > 0 ? (
               product.sizes.map((size: string) => (
-                <Badge key={size} variant="secondary" className="rounded-md font-medium">
+                <Badge key={size} variant="secondary" className="rounded-md font-medium dark:bg-white/10 dark:text-white dark:hover:bg-white/20">
                   {size}
                 </Badge>
               ))
@@ -71,7 +71,6 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
 
           <div className="mt-5 flex flex-col gap-2 pt-1">
-            {/* The New Smart WhatsApp Button */}
             <Button asChild variant="outline" className="w-full border-success/50 text-success hover:bg-success/10 hover:text-success hover:border-success transition-colors">
               <a href={getWhatsAppLink(product.name)} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="h-4 w-4 mr-2" /> Quick Chat

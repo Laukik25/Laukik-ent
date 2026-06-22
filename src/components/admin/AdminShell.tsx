@@ -1,13 +1,14 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Inbox, Package, Droplets, Menu, X, ArrowUpRight, LogOut, Lock } from "lucide-react";
+import { Inbox, Package, Droplets, Menu, X, ArrowUpRight, LogOut, Lock, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
+import { ThemeToggle } from "@/components/ThemeToggle"; // <-- NEW: Imported the toggle!
 
-// Removed the dummy Settings page!
 const NAV = [
   { label: "Lead Inbox", icon: Inbox, to: "/admin" as const },
   { label: "Product Catalog Manager", icon: Package, to: "/admin/catalog" as const },
+  { label: "Settings", icon: Settings, to: "/admin/settings" as const },
 ];
 
 export function AdminShell({
@@ -58,7 +59,6 @@ export function AdminShell({
     await supabase.auth.signOut();
   };
 
-  // 1. Show loading while checking Supabase
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-muted/40">
@@ -67,7 +67,7 @@ export function AdminShell({
     );
   }
 
-  // 2. Show Login Wall if not logged in
+  // LOGIN WALL
   if (!session) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
@@ -113,17 +113,18 @@ export function AdminShell({
               Log In
             </button>
           </form>
-          <div className="mt-6 text-center">
+          <div className="mt-6 text-center flex flex-col gap-3 items-center">
             <Link to="/" className="text-sm text-muted-foreground hover:text-navy transition-colors">
               ← Back to public site
             </Link>
+            {/* Added a toggle to the login screen so he can switch themes before logging in! */}
+            <ThemeToggle /> 
           </div>
         </div>
       </div>
     );
   }
 
-  // 3. Show the actual dashboard if logged in!
   const Sidebar = () => (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border px-5">
@@ -201,7 +202,10 @@ export function AdminShell({
           </div>
           <div className="ml-auto flex items-center gap-3">
             {actions}
-            {/* NEW LOGOUT BUTTON */}
+            
+            {/* NEW: THE THEME TOGGLE (Inside the Admin Dashboard) */}
+            <ThemeToggle />
+
             <button
               onClick={handleLogout}
               title="Log out"
