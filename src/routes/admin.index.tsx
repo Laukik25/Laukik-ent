@@ -1,7 +1,7 @@
-import { useMemo, useState , useEffect } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "../lib/supabase";
-import { Inbox, Search, TrendingUp, Phone, Clock, CheckCircle2, FileText, Printer, X } from "lucide-react";
+import { Inbox, Search, TrendingUp, Phone, Clock, CheckCircle2, FileText, Printer, X, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,8 +30,6 @@ interface Lead {
   status: Status;
 }
 
-
-
 const STATUS_STYLES: Record<Status, string> = {
   New: "bg-accent/15 text-accent border-accent/30",
   Contacted: "bg-warning/15 text-warning-foreground border-warning/40",
@@ -39,21 +37,12 @@ const STATUS_STYLES: Record<Status, string> = {
   Won: "bg-success/15 text-success border-success/30",
 };
 
-function StatusBadge({ status }: { status: Status }) {
-  return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-600", STATUS_STYLES[status])}>
-      <span className="h-1.5 w-1.5 rounded-full bg-current" />
-      {status}
-    </span>
-  );
-}
-
 function AdminPage() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Status | "All">("All");
   const [leads, setLeads] = useState<any[]>([]);
 
-  // 👇 NEW QUOTE GENERATOR STATE 👇
+  // QUOTE GENERATOR STATE
   const [quotingLead, setQuotingLead] = useState<any>(null);
   const [quotePrice, setQuotePrice] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("Price includes standard delivery within city limits. GST extra as applicable. Quote valid for 15 days.");
@@ -72,6 +61,33 @@ function AdminPage() {
     fetchLeads();
   }, []);
 
+  // 👇 NEW: Update Status Function 👇
+  const updateStatus = async (id: string, newStatus: Status) => {
+    // 1. Update the UI instantly so it feels fast
+    setLeads(leads.map(l => l.id === id ? { ...l, status: newStatus } : l));
+    
+    // 2. Update the database in the background
+    const { error } = await supabase.from('leads').update({ status: newStatus }).eq('id', id);
+    if (error) {
+      alert("Failed to update status. Please try again.");
+    }
+  };
+
+  // 👇 NEW: Delete Lead Function 👇
+  const deleteLead = async (id: string) => {
+    const isConfirmed = window.confirm("Are you sure you want to permanently delete this lead?");
+    if (!isConfirmed) return;
+
+    // 1. Remove from UI instantly
+    setLeads(leads.filter(l => l.id !== id));
+
+    // 2. Remove from database
+    const { error } = await supabase.from('leads').delete().eq('id', id);
+    if (error) {
+      alert("Failed to delete lead.");
+    }
+  };
+
   const filtered = useMemo(
     () =>
       leads.filter((l) => {
@@ -89,7 +105,7 @@ function AdminPage() {
     { label: "New leads", value: leads.filter((l) => l.status === "New").length, icon: Inbox, tone: "text-accent" },
     { label: "In progress", value: leads.filter((l) => l.status === "Contacted" || l.status === "Quoted").length, icon: Clock, tone: "text-primary" },
     { label: "Won this month", value: leads.filter((l) => l.status === "Won").length, icon: CheckCircle2, tone: "text-success" },
-    { label: "Conversion", value: "0%", icon: TrendingUp, tone: "text-navy" },
+    { label: "Conversion", value: leads.length ? `${Math.round((leads.filter(l => l.status === "Won").length / leads.length) * 100)}%` : "0%", icon: TrendingUp, tone: "text-navy" },
   ];
 
   // ==========================================
@@ -100,7 +116,6 @@ function AdminPage() {
       <div className="min-h-screen bg-muted/40 p-4 sm:p-8 flex justify-center print:bg-white print:p-0 print:block">
         <div className="w-full max-w-6xl flex flex-col lg:flex-row gap-6 print:block print:max-w-none print:gap-0">
           
-          {/* LEFT PANEL: The Controls (Hidden when printing!) */}
           <div className="w-full lg:w-1/3 bg-card p-6 rounded-2xl shadow-card border border-border h-fit print:hidden">
             <div className="flex items-center justify-between mb-6 border-b border-border pb-4">
               <h3 className="font-display text-lg font-700 text-navy flex items-center gap-2">
@@ -136,12 +151,9 @@ function AdminPage() {
             </div>
           </div>
 
-          {/* RIGHT PANEL: The Live A4 Document (This is the ONLY thing that prints) */}
           <div className="w-full lg:w-2/3 flex justify-center print:block print:w-full">
-            {/* A4 Size Container */}
             <div className="w-full max-w-[210mm] min-h-[297mm] bg-white p-10 sm:p-14 shadow-elevated rounded-lg print:shadow-none print:p-0 print:rounded-none flex flex-col">
               
-              {/* Header */}
               <div className="border-b-2 border-navy pb-6 mb-8 flex justify-between items-start">
                 <div>
                   <h1 className="text-3xl font-display font-900 text-navy uppercase tracking-wider">Laukik Enterprises</h1>
@@ -155,7 +167,6 @@ function AdminPage() {
                 </div>
               </div>
 
-              {/* Bill To & Needs */}
               <div className="mb-10 grid grid-cols-2 gap-8">
                 <div>
                   <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Prepared For:</h3>
@@ -170,7 +181,6 @@ function AdminPage() {
                 </div>
               </div>
 
-              {/* Pricing Section */}
               <div className="mb-12 flex-1">
                 <h3 className="text-sm font-bold text-navy border-b border-border pb-2 mb-4 uppercase tracking-wider">Proposed Supply & Pricing</h3>
                 <div className="whitespace-pre-wrap text-foreground leading-relaxed font-medium">
@@ -178,7 +188,6 @@ function AdminPage() {
                 </div>
               </div>
 
-              {/* Footer Terms */}
               <div className="mt-auto pt-8 border-t border-border">
                 <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Terms & Conditions</h3>
                 <p className="text-xs text-muted-foreground whitespace-pre-wrap leading-relaxed">{quoteNotes}</p>
@@ -264,14 +273,38 @@ function AdminPage() {
                       {l.needs || "No specific details provided"}
                     </div>
                   </td>
-                  <td className="px-5 py-4"><StatusBadge status={l.status} /></td>
+                  <td className="px-5 py-4">
+                    {/* THE FIX: Native Select styled as a Badge */}
+                    <select
+                      value={l.status}
+                      onChange={(e) => updateStatus(l.id, e.target.value as Status)}
+                      className={cn(
+                        "h-7 rounded-full border px-2.5 text-xs font-600 outline-none cursor-pointer appearance-none transition-colors text-center",
+                        STATUS_STYLES[l.status as Status]
+                      )}
+                    >
+                      <option value="New">New</option>
+                      <option value="Contacted">Contacted</option>
+                      <option value="Quoted">Quoted</option>
+                      <option value="Won">Won</option>
+                    </select>
+                  </td>
                   <td className="px-5 py-4 text-right">
                     <div className="flex justify-end gap-2">
-                      <Button asChild variant="outline" size="sm" className="h-8">
+                      <Button asChild variant="outline" size="sm" className="h-8 w-8 p-0">
                         <a href={`tel:${l.phone.replace(/[^+\d]/g, "")}`} title="Call Customer"><Phone className="h-3.5 w-3.5" /></a>
                       </Button>
-                      <Button onClick={() => setQuotingLead(l)} variant="accent" size="sm" className="h-8">
-                        <FileText className="h-3.5 w-3.5 mr-1" /> Quote
+                      <Button onClick={() => setQuotingLead(l)} variant="accent" size="sm" className="h-8 px-2.5">
+                        <FileText className="h-3.5 w-3.5 mr-1.5" /> Quote
+                      </Button>
+                      <Button 
+                        onClick={() => deleteLead(l.id)} 
+                        variant="outline" 
+                        size="sm" 
+                        className="h-8 w-8 p-0 border-transparent text-red-500 hover:bg-red-50 hover:border-red-200 hover:text-red-700"
+                        title="Delete Lead"
+                      >
+                        <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </td>
@@ -290,15 +323,28 @@ function AdminPage() {
                   <p className="truncate font-600 text-foreground">{l.business}</p>
                   <p className="text-xs text-muted-foreground">{l.contact}</p>
                 </div>
-                <StatusBadge status={l.status} />
+                {/* THE FIX: Native Select styled as a Badge for mobile */}
+                <select
+                  value={l.status}
+                  onChange={(e) => updateStatus(l.id, e.target.value as Status)}
+                  className={cn(
+                    "h-7 rounded-full border px-2.5 text-xs font-600 outline-none cursor-pointer appearance-none transition-colors text-center shrink-0",
+                    STATUS_STYLES[l.status as Status]
+                  )}
+                >
+                  <option value="New">New</option>
+                  <option value="Contacted">Contacted</option>
+                  <option value="Quoted">Quoted</option>
+                  <option value="Won">Won</option>
+                </select>
               </div>
-              <div className="mt-3 grid grid-cols-1 gap-2 text-sm bg-muted/20 p-2 rounded">
+              <div className="mt-3 grid grid-cols-1 gap-2 text-sm bg-muted/20 p-2.5 rounded-lg border border-border/50">
                 <div>
-                  <p className="text-xs font-600 text-muted-foreground">Contact</p>
+                  <p className="text-[10px] font-600 uppercase tracking-wider text-muted-foreground">Contact</p>
                   <p className="text-foreground">{l.phone}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-600 text-muted-foreground">Request Details</p>
+                  <p className="text-[10px] font-600 uppercase tracking-wider text-muted-foreground">Request Details</p>
                   <p className="text-foreground line-clamp-2 text-xs">{l.needs || "None"}</p>
                 </div>
               </div>
@@ -308,6 +354,14 @@ function AdminPage() {
                 </Button>
                 <Button onClick={() => setQuotingLead(l)} variant="accent" size="sm" className="flex-1">
                   <FileText className="h-3.5 w-3.5 mr-1.5" /> Quote
+                </Button>
+                <Button 
+                  onClick={() => deleteLead(l.id)} 
+                  variant="outline" 
+                  size="sm" 
+                  className="px-2.5 border-transparent text-red-500 hover:bg-red-50 hover:border-red-200 hover:text-red-700"
+                >
+                  <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
             </div>
