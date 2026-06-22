@@ -1,4 +1,4 @@
-import { useMemo, useState , useEffect } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { createFileRoute } from "@tanstack/react-router";
 import { SlidersHorizontal, X, Search } from "lucide-react";
@@ -33,11 +33,10 @@ export const Route = createFileRoute("/products")({
 });
 
 function ProductsPage() {
-  // 1. Create a state to hold the live database items
   const [liveProducts, setLiveProducts] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // 2. Fetch the catalog when the page loads
-useEffect(() => {
+  useEffect(() => {
     const fetchPublicCatalog = async () => {
       const { data, error } = await supabase
         .from('products')
@@ -63,6 +62,7 @@ useEffect(() => {
 
     fetchPublicCatalog();
   }, []);
+
   const [viscosity, setViscosity] = useState<string[]>([]);
   const [formulation, setFormulation] = useState<string[]>([]);
   const [application, setApplication] = useState<string[]>([]);
@@ -92,7 +92,7 @@ useEffect(() => {
       return matchesSearch && matchesVisc && matchesForm && matchesApp;
     });
   }, [liveProducts, search, viscosity, formulation, application]);
-  const [isLoading, setIsLoading] = useState(true);
+
   const activeCount = viscosity.length + formulation.length + application.length;
 
   const FilterGroup = ({
@@ -152,19 +152,21 @@ useEffect(() => {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main className="flex-1">
-        {/* Page header */}
+        {/* Page header - UPDATED: Reduced padding on mobile (py-8 instead of py-12) */}
         <section className="bg-gradient-navy text-navy-foreground">
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16">
+          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-16">
             <p className="text-xs font-600 uppercase tracking-wider text-accent">Digital Catalog</p>
             <h1 className="mt-2 font-display text-3xl font-700 sm:text-4xl md:text-5xl">Wholesale Lubricant Range</h1>
-            <p className="mt-3 max-w-2xl text-navy-foreground/75">
+            {/* UPDATED: Hidden the long description text on tiny screens to save space */}
+            <p className="mt-3 hidden sm:block max-w-2xl text-navy-foreground/75">
               Filter by the specs that matter in the bay. Pricing is account-based — call or request a quote
               for any product.
             </p>
           </div>
         </section>
 
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:grid lg:grid-cols-[260px_1fr] lg:gap-8">
+        {/* UPDATED: Reduced top padding on mobile (py-4 instead of py-8) */}
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:py-8 sm:px-6 lg:grid lg:grid-cols-[260px_1fr] lg:gap-8">
           {/* Desktop sidebar */}
           <aside className="hidden lg:block">
             <div className="sticky top-20 rounded-xl border border-border bg-card p-5 shadow-card">
@@ -185,23 +187,25 @@ useEffect(() => {
           </aside>
 
           <div>
-            {/* Search + mobile filter trigger */}
-            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            {/* Search + mobile filter trigger - UPDATED: Forced side-by-side row on mobile */}
+            <div className="mb-6 flex flex-row items-center gap-2 sm:gap-3">
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by product or range…"
-                  className="pl-9"
+                  placeholder="Search products…"
+                  className="pl-9 h-11"
                 />
               </div>
               <Button
                 variant="outline"
-                className="lg:hidden"
+                className="lg:hidden h-11 flex-shrink-0 px-3"
                 onClick={() => setMobileFilters(true)}
               >
-                <SlidersHorizontal className="h-4 w-4" /> Filters{activeCount > 0 ? ` (${activeCount})` : ""}
+                <SlidersHorizontal className="h-4 w-4 sm:mr-2" /> 
+                <span className="hidden sm:inline">Filters</span>
+                {activeCount > 0 ? ` (${activeCount})` : ""}
               </Button>
             </div>
 
@@ -209,14 +213,16 @@ useEffect(() => {
               Showing <span className="font-600 text-foreground">{filtered.length}</span> of {liveProducts.length} products
             </p>
 
-            {filtered.length > 0 ? (
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {isLoading ? (
+              <div className="py-12 text-center text-muted-foreground">Loading catalog...</div>
+            ) : filtered.length > 0 ? (
+              <div className="grid grid-cols-1 gap-4 sm:gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {filtered.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-border p-12 text-center">
+              <div className="rounded-xl border border-dashed border-border p-8 sm:p-12 text-center">
                 <p className="font-display text-lg font-600 text-navy">No products match these filters</p>
                 <p className="mt-2 text-sm text-muted-foreground">Try clearing some filters to see more.</p>
                 <Button variant="outline" className="mt-4" onClick={clearAll}>Clear filters</Button>
@@ -226,11 +232,11 @@ useEffect(() => {
         </div>
       </main>
 
-      {/* Mobile filter drawer */}
+      {/* Mobile filter drawer (Untouched, behaves beautifully) */}
       {mobileFilters && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-navy/50 backdrop-blur-sm" onClick={() => setMobileFilters(false)} />
-          <div className="absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col bg-background shadow-elevated">
+          <div className="absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col bg-background shadow-elevated transition-transform duration-300">
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <span className="inline-flex items-center gap-2 font-display text-base font-600 text-navy">
                 <SlidersHorizontal className="h-4 w-4" /> Filters
