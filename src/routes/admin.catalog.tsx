@@ -56,15 +56,18 @@ export const Route = createFileRoute("/admin/catalog")({
   component: CatalogManager,
 });
 
+// 👇 UPDATED: Your 8 Wholesale Categories 👇
 const CATEGORIES = [
-  "Passenger Car",
-  "Heavy Duty",
-  "tractor",
-  "Mixed Fleet",
-  "Industrial / Hydraulic",
+  "2 Wheelers",
+  "4 Wheelers",
+  "Tractor & Agricultural",
+  "Transmission & Gear Oils",
+  "heavy commercial vehicles",
+  "Greases",
+  "Industrial / Specialty",
 ] as const;
 
-const PACKAGING_OPTIONS = ["1L","2L","3L", "4L", "5L","10L", "20L", "210L Drum",] as const;
+const PACKAGING_OPTIONS = ["175ml","250ml","500ml","650 ml","800ml","900ml","920ml","1L","1.2L", "2L","2.5L", "3L","3.5L","4L","4.5L","5L","6L","7L","7.5L","10L","11L","12L","15L","17L","18L","20L","21L","50L","55L", "210L Drum"] as const;
 
 interface CatalogProduct {
   id: string;
@@ -77,26 +80,6 @@ interface CatalogProduct {
   tds: string;
   inStock: boolean;
 }
-
-function lineToCategory(line: string): string {
-  if (line.toLowerCase().includes("diesel")) return "Heavy Duty Diesel";
-  if (line.toLowerCase().includes("fleet")) return "Mixed Fleet";
-  if (line.toLowerCase().includes("hydraulic") || line.toLowerCase().includes("gear"))
-    return "Industrial / Hydraulic";
-  return "Passenger Car";
-}
-
-const INITIAL: CatalogProduct[] = PRODUCTS.map((p, i) => ({
-  id: p.id,
-  name: p.name,
-  category: lineToCategory(p.line),
-  viscosity: p.viscosity,
-  image: p.image,
-  sizes: p.sizes,
-  msds: `https://docs.prolube.com/msds/${p.id}.pdf`,
-  tds: `https://docs.prolube.com/tds/${p.id}.pdf`,
-  inStock: i % 5 !== 3,
-}));
 
 type FormState = {
   name: string;
@@ -119,9 +102,25 @@ const EMPTY_FORM: FormState = {
 };
 
 function CatalogManager() {
-  const [products, setProducts] = useState<CatalogProduct[]>(INITIAL);
+  const [products, setProducts] = useState<CatalogProduct[]>([]);
+  const [search, setSearch] = useState("");
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  
+  // Authentication States
+  const [session, setSession] = useState<any>(null);
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authLoading, setAuthLoading] = useState(true); 
+  
+  // File upload states
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
   // Fetch live items from Supabase when the page loads
-useEffect(() => {
   const fetchProducts = async () => {
     const { data, error } = await supabase
       .from('products')
@@ -131,7 +130,6 @@ useEffect(() => {
     if (error) {
       console.error("Error fetching inventory:", error.message);
     } else if (data) {
-      // Map the database fields to match the UI's expected names
       const mappedData = data.map((p: any) => ({
         id: p.id,
         name: p.name,
@@ -147,49 +145,35 @@ useEffect(() => {
     }
   };
 
-  fetchProducts();
-}, []);
-  const [search, setSearch] = useState("");
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
-  // Authentication States
-  const [session, setSession] = useState<any>(null);
-  const [authEmail, setAuthEmail] = useState("");
-  const [authPassword, setAuthPassword] = useState("");
-  const [authLoading, setAuthLoading] = useState(true); // Starts true to check session first
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [dragOver, setDragOver] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-  // Check active session
-  supabase.auth.getSession().then(({ data: { session } }) => {
-    setSession(session);
-    setAuthLoading(false);
-  });
+    fetchProducts();
+    
+    // Check active session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setAuthLoading(false);
+    });
 
-  // Listen for login/logout events
-  const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-    setSession(session);
-  });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
 
-  return () => subscription.unsubscribe();
+    return () => subscription.unsubscribe();
   }, []);
-  const handleLogin = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setAuthLoading(true);
-  const { error } = await supabase.auth.signInWithPassword({
-    email: authEmail,
-    password: authPassword,
-  });
-  
-  if (error) {
-    alert(error.message);
-  }
-  setAuthLoading(false);
-};
 
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: authEmail,
+      password: authPassword,
+    });
+    
+    if (error) {
+      alert(error.message);
+    }
+    setAuthLoading(false);
+  };
 
   const filtered = useMemo(
     () =>
@@ -223,22 +207,6 @@ useEffect(() => {
     setSheetOpen(true);
   };
 
-  const toggleStock = async (productId: string, currentStatus: boolean) => {
-    // 1. Tell Supabase to flip the status
-    const { error } = await supabase
-      .from('products')
-      .update({ is_in_stock: !currentStatus })
-      .eq('id', productId);
-
-    if (error) {
-      console.error("Failed to update status:", error);
-      alert("Could not update product status.");
-      return;
-    }
-
-    // 2. Refresh the page so you can see the change!
-    window.location.reload(); 
-  };
   const toggleSize = (size: string) =>
     setForm((f) => ({
       ...f,
@@ -254,111 +222,105 @@ useEffect(() => {
 
   const canSave = form.name.trim() && form.category && form.viscosity;
 
-const handleSave = async () => {
-  // Simple validation to ensure required fields are filled
-  if (!form.name.trim() || !form.category || !form.viscosity) {
-    alert("Please fill out all required fields marked with an asterisk (*)");
-    return;
-  }
-
-  try {
-    let publicImageUrl = form.image; // fallback to existing or empty string
-
-    // Use the file state we set up earlier
-    if (imageFile) {
-      const fileExt = imageFile.name.split('.').pop();
-      const fileName = `${Date.now()}.${fileExt}`;
-      const filePath = `products/${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('product-images')
-        .upload(filePath, imageFile);
-
-      if (uploadError) throw uploadError;
-
-      const { data: urlData } = supabase.storage
-        .from('product-images')
-        .getPublicUrl(filePath);
-
-      publicImageUrl = urlData.publicUrl;
+  // 👇 UPDATED: Handles both Creating AND Editing existing products 👇
+  const handleSave = async () => {
+    if (!form.name.trim() || !form.category || !form.viscosity) {
+      alert("Please fill out all required fields marked with an asterisk (*)");
+      return;
     }
 
-    // Write all text fields, standard URLs, and checkbox sizes into the database row
-    const { data: insertedRows, error: dbError } = await supabase
-      .from('products')
-      .insert([
-        {
-          name: form.name,
-          viscosity: form.viscosity,
-          category: form.category,
-          image_url: publicImageUrl,
-          sizes: form.sizes,
-          msds_link: form.msds,
-          tds_link: form.tds,
-          is_in_stock: true
-        }
-      ])
-      .select();
+    try {
+      let publicImageUrl = form.image; 
 
-    if (dbError) throw dbError;
+      // Image upload logic
+      if (imageFile) {
+        const fileExt = imageFile.name.split('.').pop();
+        const fileName = `${Date.now()}.${fileExt}`;
+        const filePath = `products/${fileName}`;
 
-    alert("Product saved to database successfully!");
-    
-    // Reset the fields back to clear
-    setForm(EMPTY_FORM);
-    setImageFile(null);
+        const { error: uploadError } = await supabase.storage
+          .from('product-images')
+          .upload(filePath, imageFile);
 
-    // Refresh the local UI list immediately so your dad sees the new entry instantly
-    if (insertedRows && insertedRows[0]) {
-      const newProduct = insertedRows[0];
-      setProducts((prev) => [
-        {
-          id: newProduct.id,
-          name: newProduct.name,
-          category: newProduct.category,
-          viscosity: newProduct.viscosity,
-          image: newProduct.image_url,
-          sizes: newProduct.sizes || [],
-          msds: newProduct.msds_link || "",
-          tds: newProduct.tds_link || "",
-          inStock: newProduct.is_in_stock
-        },
-        ...prev
-      ]);
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = supabase.storage
+          .from('product-images')
+          .getPublicUrl(filePath);
+
+        publicImageUrl = urlData.publicUrl;
+      }
+
+      const productPayload = {
+        name: form.name,
+        viscosity: form.viscosity,
+        category: form.category,
+        image_url: publicImageUrl,
+        sizes: form.sizes,
+        msds_link: form.msds,
+        tds_link: form.tds,
+      };
+
+      if (editingId) {
+        // UPDATE EXISTING PRODUCT
+        const { error: dbError } = await supabase
+          .from('products')
+          .update(productPayload)
+          .eq('id', editingId);
+        if (dbError) throw dbError;
+        alert("Product updated successfully!");
+      } else {
+        // INSERT NEW PRODUCT
+        const { error: dbError } = await supabase
+          .from('products')
+          .insert([{ ...productPayload, is_in_stock: true }]);
+        if (dbError) throw dbError;
+        alert("New product saved successfully!");
+      }
+
+      setForm(EMPTY_FORM);
+      setImageFile(null);
+      setSheetOpen(false); // Close the side panel
+      fetchProducts(); // Refresh the list automatically
+
+    } catch (error: any) {
+      console.error("Save execution error:", error.message);
+      alert(`Failed to sync with cloud database: ${error.message}`);
     }
+  };
 
-  } catch (error: any) {
-    console.error("Save execution error:", error.message);
-    alert(`Failed to sync with cloud database: ${error.message}`);
-  }
-};
   const toggleStockStatus = async (productId: string, currentStatus: boolean) => {
-  const newStatus = !currentStatus;
+    const newStatus = !currentStatus;
+    try {
+      const { error } = await supabase
+        .from('products')
+        .update({ is_in_stock: newStatus })
+        .eq('id', productId);
+      if (error) throw error;
+      setProducts((prev) => 
+        prev.map((product) => 
+          product.id === productId ? { ...product, inStock: newStatus } : product
+        )
+      );
+    } catch (error: any) {
+      console.error("Stock update failed:", error.message);
+      alert(`Could not update stock status: ${error.message}`);
+    }
+  };
 
-  try {
-    // 1. Update the row in the PostgreSQL database
-    const { error } = await supabase
-      .from('products')
-      .update({ is_in_stock: newStatus })
-      .eq('id', productId);
-
-    if (error) throw error;
-
-    // 2. Instantly update the local UI so your dad sees the switch flip
-    setProducts((prev) => 
-      prev.map((product) => 
-        product.id === productId ? { ...product, inStock: newStatus } : product
-      )
-    );
-
-  } catch (error: any) {
-    console.error("Stock update failed:", error.message);
-    alert(`Could not update stock status: ${error.message}`);
-  }
-};
-  const confirmDelete = () => {
-    if (deleteId) setProducts((prev) => prev.filter((p) => p.id !== deleteId));
-    setDeleteId(null);
+  // 👇 UPDATED: Actually deletes from Supabase Database 👇
+  const confirmDelete = async () => {
+    if (!deleteId) return;
+    try {
+      const { error } = await supabase.from('products').delete().eq('id', deleteId);
+      if (error) throw error;
+      
+      setProducts((prev) => prev.filter((p) => p.id !== deleteId));
+      setDeleteId(null);
+    } catch (error: any) {
+      console.error("Error deleting product:", error.message);
+      alert("Failed to delete product from database.");
+    }
   };
 
   const Thumb = ({ src, alt }: { src: string; alt: string }) =>
@@ -374,53 +336,55 @@ const handleSave = async () => {
         <ImageIcon className="h-5 w-5" />
       </span>
     );
-    // --- THE GATEKEEPER ---
-if (authLoading) {
-  return <div className="flex h-screen items-center justify-center">Loading secure admin...</div>;
-}
 
-if (!session) {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md p-8 space-y-6 bg-white rounded-xl shadow-lg border border-gray-100">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900">Admin Portal</h2>
-          <p className="text-gray-500 mt-2">Sign in to manage catalog inventory.</p>
+  // --- THE GATEKEEPER ---
+  if (authLoading) {
+    return <div className="flex h-screen items-center justify-center">Loading secure admin...</div>;
+  }
+
+  if (!session) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="w-full max-w-md p-8 space-y-6 bg-white rounded-xl shadow-lg border border-gray-100">
+          <div className="text-center">
+            <h2 className="text-2xl font-bold text-gray-900">Admin Portal</h2>
+            <p className="text-gray-500 mt-2">Sign in to manage catalog inventory.</p>
+          </div>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <input 
+                type="email" 
+                required
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                value={authEmail}
+                onChange={(e) => setAuthEmail(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+              <input 
+                type="password" 
+                required
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                value={authPassword}
+                onChange={(e) => setAuthPassword(e.target.value)}
+              />
+            </div>
+            <button 
+              type="submit" 
+              disabled={authLoading}
+              className="w-full py-2 px-4 bg-gray-900 hover:bg-gray-800 text-white font-semibold rounded-md transition-colors"
+            >
+              {authLoading ? "Verifying..." : "Sign In"}
+            </button>
+          </form>
         </div>
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-            <input 
-              type="email" 
-              required
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-              value={authEmail}
-              onChange={(e) => setAuthEmail(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-            <input 
-              type="password" 
-              required
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-              value={authPassword}
-              onChange={(e) => setAuthPassword(e.target.value)}
-            />
-          </div>
-          <button 
-            type="submit" 
-            disabled={authLoading}
-            className="w-full py-2 px-4 bg-gray-900 hover:bg-gray-800 text-white font-semibold rounded-md transition-colors"
-          >
-            {authLoading ? "Verifying..." : "Sign In"}
-          </button>
-        </form>
       </div>
-    </div>
-  );
-}
-// --- END GATEKEEPER ---
+    );
+  }
+  // --- END GATEKEEPER ---
+
   return (
     <AdminShell
       title="Product Catalog Manager"
@@ -431,7 +395,6 @@ if (!session) {
             <Plus className="h-4 w-4" /> Add New Product
           </Button>
 
-          {/* 👇 Your secure Sign Out button 👇 */}
           <button 
             onClick={() => supabase.auth.signOut()} 
             className="px-4 py-1.5 text-sm font-medium text-red-600 border border-red-200 rounded-md hover:bg-red-50 transition-colors bg-white"
@@ -760,7 +723,3 @@ if (!session) {
     </AdminShell>
   );
 }
-function setImageFile(arg0: null) {
-  throw new Error("Function not implemented.");
-}
-

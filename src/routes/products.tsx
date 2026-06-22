@@ -132,16 +132,16 @@ useEffect(() => {
 
   const Filters = () => (
     <>
-      <FilterGroup title="Viscosity" options={VISCOSITIES} selected={viscosity} onToggle={(v) => toggle(v, viscosity, setViscosity)} />
+      <FilterGroup title="Viscosity" options={[...VISCOSITIES]} selected={viscosity} onToggle={(v) => toggle(v, viscosity, setViscosity)} />
       <FilterGroup
         title="Formulation"
-        options={FORMULATIONS}
+        options={[...FORMULATIONS]}
         selected={formulation}
         onToggle={(v) => toggle(v as Formulation, formulation, setFormulation)}
       />
       <FilterGroup
         title="Application"
-        options={APPLICATIONS}
+        options={[...APPLICATIONS]}
         selected={application}
         onToggle={(v) => toggle(v as Application, application, setApplication)}
       />

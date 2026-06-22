@@ -18,8 +18,8 @@ export interface Product {
   image: string;
 }
 
-export const VISCOSITIES = ["0W-20", "5W-30", "5W-40", "10W-30", "10W-40", "15W-40", "20W-50"];
-export const FORMULATIONS: Formulation[] = ["Synthetic", "Semi-Synthetic", "Mineral"];
+export const VISCOSITIES = ["0W-20", "5W-30", "5W-40", "10W-30", "10W-40", "15W-40","15W-50","20W-40", "20W-50","75W-90","80W-90","85W-140","SAE 30","SAE 40","SAE 50"] as const;
+export const FORMULATIONS: Formulation[] = ["Synthetic", "Semi-Synthetic",];
 export const APPLICATIONS: Application[] = ["Passenger", "Heavy Duty", "Industrial"];
 
 export const PRODUCTS: Product[] = [
