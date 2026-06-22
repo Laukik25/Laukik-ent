@@ -183,3 +183,27 @@
 @utility shadow-elevated {
   box-shadow: var(--shadow-elevated);
 }
+@media print {
+  /* 1. Hide everything that isn't the quote */
+  body * {
+    visibility: hidden;
+  }
+  
+  /* 2. Show only the specific container used for the quote */
+  .printable-quote, .printable-quote * {
+    visibility: visible;
+  }
+  
+  /* 3. Position the quote at the top-left of the page */
+  .printable-quote {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+
+  /* 4. Hide browser artifacts (headers/footers) */
+  @page {
+    margin: 1cm;
+  }
+}

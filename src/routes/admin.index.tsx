@@ -117,12 +117,13 @@ function AdminPage() {
             <div className="space-y-5">
               <div>
                 <label className="text-sm font-600 text-navy">Pricing & Products Offered</label>
-                <textarea
-                  value={quotePrice}
-                  onChange={(e) => setQuotePrice(e.target.value)}
-                  className="w-full mt-1.5 border border-input rounded-md p-3 text-sm h-40 bg-background focus:outline-none focus:ring-2 focus:ring-accent"
-                  placeholder="e.g. 10x Premium Blue (210L Drum) @ ₹...&#10;Total: ₹..."
-                />
+                {/* Replace your existing quotePrice textarea with this one */}
+<textarea
+  value={quotePrice}
+  onChange={(e) => setQuotePrice(e.target.value)}
+  className="w-full mt-1.5 border border-input rounded-md p-3 text-sm h-40 bg-background focus:outline-none focus:ring-2 focus:ring-accent"
+  placeholder="Enter items in this format:&#10;Valvoline 15W40 | 2 Drums | ₹12,000&#10;Valvoline 20W50 | 1 Drum | ₹8,500"
+/>
               </div>
               <div>
                 <label className="text-sm font-600 text-navy">Terms & Conditions</label>
@@ -169,12 +170,33 @@ function AdminPage() {
                 </div>
               </div>
 
-              <div className="mb-12 flex-1">
-                <h3 className="text-sm font-bold text-navy border-b border-border pb-2 mb-4 uppercase tracking-wider">Proposed Supply & Pricing</h3>
-                <div className="whitespace-pre-wrap text-foreground leading-relaxed font-medium">
-                  {quotePrice || <span className="text-muted-foreground italic">Type pricing details in the control panel...</span>}
-                </div>
-              </div>
+             {/* Replace the current "Proposed Supply & Pricing" section with this cleaner table-based version */}
+<div className="mb-12 flex-1">
+  <h3 className="text-sm font-bold text-navy border-b border-border pb-2 mb-4 uppercase tracking-wider">Proposed Supply & Pricing</h3>
+  
+  {/* The Table Layout */}
+  <table className="w-full text-left text-sm border-collapse">
+    <thead>
+      <tr className="border-b border-border">
+        <th className="py-2 text-muted-foreground font-600">Product</th>
+        <th className="py-2 text-muted-foreground font-600 text-right">Qty</th>
+        <th className="py-2 text-muted-foreground font-600 text-right">Price(per piece)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {quotePrice.split('\n').map((line, i) => (
+        <tr key={i} className="border-b border-border/50">
+          <td className="py-3 text-navy font-medium">{line.split('|')[0]?.trim() || '-'}</td>
+          <td className="py-3 text-right">{line.split('|')[1]?.trim() || '-'}</td>
+          <td className="py-3 text-right font-bold">{line.split('|')[2]?.trim() || '-'}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p className="mt-4 text-xs italic text-muted-foreground">
+    *Format your input in the control panel as: Product Name | Qty | Price (separated by |)
+  </p>
+</div>
 
               <div className="mt-auto pt-8 border-t border-border">
                 <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Terms & Conditions</h3>
