@@ -192,7 +192,7 @@ function AdminPage() {
             {/* PDF DOCUMENT (Visible when printing) */}
             <div className="w-full lg:w-2/3 flex justify-center print:block print:w-full">
               {/* THE FIX: Added id="printable-quote" right here so the CSS knows what to print! */}
-              <div id="printable-quote" className="w-full max-w-[210mm] min-h-[297mm] bg-white text-black p-10 sm:p-14 shadow-elevated rounded-lg print:shadow-none print:p-12 print:rounded-none print:max-w-none print:w-full flex flex-col">
+              <div id="printable-quote" className="w-full max-w-[210mm] min-h-[297mm] bg-white text-black p-10 sm:p-14 shadow-elevated rounded-lg print:shadow-none print:p-8 print:min-h-0 print:h-auto print:rounded-none print:max-w-none print:w-full flex flex-col">
                 
                 <div className="border-b-2 border-black pb-6 mb-8 flex justify-between items-start">
                   <div>
@@ -249,7 +249,7 @@ function AdminPage() {
                   </table>
                 </div>
 
-                <div className="mt-auto pt-8 border-t border-gray-200">
+               <div className="mt-12 pt-8 border-t border-gray-200 print:break-inside-avoid">
                   <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Terms & Conditions</h3>
                   <p className="text-xs text-gray-600 whitespace-pre-wrap leading-relaxed">{quoteNotes}</p>
                 </div>
