@@ -217,14 +217,11 @@ function AdminPage() {
                   </div>
                   
                   <div className="bg-gray-50 p-4 rounded-lg print:border print:border-gray-200 print:bg-transparent">
-                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Supplier & Payment Details:</h3>
+                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Business & Payment Terms:</h3>
                     <div className="space-y-1">
-                      <p className="text-sm text-black"><span className="font-bold">Bank:</span> [Your Bank Name]</p>
-                      <p className="text-sm text-black"><span className="font-bold">A/C No:</span> [Your Account Number]</p>
-                      <p className="text-sm text-black"><span className="font-bold">IFSC:</span> [Your IFSC Code]</p>
-                      <p className="text-sm text-black pt-1 mt-1 border-t border-gray-200 print:border-gray-300">
-                        <span className="font-bold">GSTIN:</span> 
-                      </p>
+                      <p className="text-sm text-black"><span className="font-bold">Accepted Modes:</span> NEFT, RTGS, Cheque, UPI</p>
+                      <p className="text-sm text-black"><span className="font-bold">Payment Term:</span> Against Delivery / Advance / Within 15  days</p>
+                      <p className="text-sm text-black"><span className="font-bold">Delivery:</span> Freight Included in Quote</p>
                     </div>
                   </div>
                 </div>
