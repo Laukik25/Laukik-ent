@@ -1,11 +1,18 @@
 import { Link } from "@tanstack/react-router";
-import { Phone, FileText, Package, MessageCircle } from "lucide-react"; 
+import { Phone, FileText, Package, MessageCircle, CheckCircle2, Zap } from "lucide-react"; 
 import type { Product } from "@/data/products";
 import { SHOP } from "@/data/products";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-export function ProductCard({ product }: { product: Product }) {
+// We extend your existing Product type right here to accept the new fields
+type ExtendedProduct = Product & {
+  application?: string;
+  benefit?: string;
+  description?: string;
+};
+
+export function ProductCard({ product }: { product: ExtendedProduct }) {
   const hasImage = Boolean(
     product.image && 
     !product.image.includes('/null') && 
@@ -13,7 +20,6 @@ export function ProductCard({ product }: { product: Product }) {
     !product.image.endsWith('/product-images/')
   );
 
-  // Dynamic WhatsApp Link Generator
   const getWhatsAppLink = (productName: string) => {
     const message = `Hi, I'm interested in a bulk quote for ${productName}. Could you please send me the trade pricing?`;
     const baseUrl = SHOP.whatsapp || "https://wa.me/"; 
@@ -25,7 +31,6 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated dark:bg-gradient-to-b dark:from-white/[0.03] dark:to-transparent dark:border-white/[0.05]">
       <div className="relative h-48 sm:h-auto sm:aspect-square w-full overflow-hidden bg-slate-50 shrink-0 border-b border-border/30 flex items-center justify-center dark:bg-white/5 dark:border-white/5">
         
-        {/* THE FIX: Added dark mode glass styling directly to this badge */}
         <span className="absolute left-3 top-3 z-10 rounded-md bg-navy px-2 py-1 font-display text-xs font-600 tracking-wide text-navy-foreground shadow-sm dark:bg-white/15 dark:text-white dark:backdrop-blur-md">
           {product.viscosity}
         </span>
@@ -55,6 +60,22 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
           {product.description || "Premium wholesale lubricant."}
         </p>
+
+        {/* THE NEW FEATURE: Application & Benefit Badges */}
+        {(product.application || product.benefit) && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {product.application && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-navy/5 px-2 py-1 text-[10px] font-700 uppercase tracking-wider text-navy dark:bg-white/10 dark:text-white border border-navy/10 dark:border-white/10">
+                <CheckCircle2 className="h-3 w-3 text-accent" /> {product.application}
+              </span>
+            )}
+            {product.benefit && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-success/10 px-2 py-1 text-[10px] font-700 uppercase tracking-wider text-success dark:bg-success/20 border border-success/20">
+                <Zap className="h-3 w-3" /> {product.benefit}
+              </span>
+            )}
+          </div>
+        )}
 
         <div className="mt-auto pt-4">
           <p className="text-[11px] font-600 uppercase tracking-wider text-muted-foreground">Available packaging</p>

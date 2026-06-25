@@ -10,7 +10,6 @@ import {
   X,
   Package,
   ImageIcon,
-  ExternalLink,
 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/button";
@@ -43,7 +42,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
-import { PRODUCTS, VISCOSITIES } from "@/data/products";
+import { VISCOSITIES } from "@/data/products";
 
 export const Route = createFileRoute("/admin/catalog")({
   head: () => ({
@@ -56,7 +55,6 @@ export const Route = createFileRoute("/admin/catalog")({
   component: CatalogManager,
 });
 
-// 👇 UPDATED: Your 8 Wholesale Categories 👇
 const CATEGORIES = [
   "2 Wheelers",
   "4 Wheelers",
@@ -67,7 +65,20 @@ const CATEGORIES = [
   "Industrial / Specialty",
 ] as const;
 
-const PACKAGING_OPTIONS = ["175ml","250ml","500ml","650 ml","800ml","900ml","920ml","1L","1.2L", "2L","2.5L", "3L","3.5L","4L","4.5L","5L","6L","7L","7.5L","10L","11L","12L","15L","17L","18L","20L","21L","50L","55L", "210L Drum"] as const;
+const PACKAGING_GROUPS = [
+  {
+    category: "Small Volume (upto 3.5L)",
+    options: ["175ml","250ml","500ml","650 ml","800ml","900ml","920ml","1L","1.2L","2L","2.5L","3L","3.5L"]
+  },
+  {
+    category: "Bulk Volume (L & Drums)",
+    options: ["4L","4.5L","5L","6L","7L","7.5L","8.5L","10L","11L","12L","15L","17L","18L","20L","21L","27L","50L","55L","210L Drum"]
+  },
+  {
+    category: "Industrial Grease (Weight)",
+    options: ["100g", "200g", "500g", "1kg", "2kg", "3kg", "5kg","7kg", "10kg", "18kg","50kg",]
+  }
+] as const;
 
 interface CatalogProduct {
   id: string;
@@ -76,8 +87,6 @@ interface CatalogProduct {
   viscosity: string;
   image: string;
   sizes: string[];
-  msds: string;
-  tds: string;
   inStock: boolean;
 }
 
@@ -87,8 +96,6 @@ type FormState = {
   viscosity: string;
   image: string;
   sizes: string[];
-  msds: string;
-  tds: string;
 };
 
 const EMPTY_FORM: FormState = {
@@ -97,8 +104,6 @@ const EMPTY_FORM: FormState = {
   viscosity: "",
   image: "",
   sizes: [],
-  msds: "",
-  tds: "",
 };
 
 function CatalogManager() {
@@ -137,8 +142,6 @@ function CatalogManager() {
         viscosity: p.viscosity,
         image: p.image_url,
         sizes: p.sizes || [],
-        msds: p.msds_link || "",
-        tds: p.tds_link || "",
         inStock: p.is_in_stock ?? true
       }));
       setProducts(mappedData);
@@ -148,7 +151,6 @@ function CatalogManager() {
   useEffect(() => {
     fetchProducts();
     
-    // Check active session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setAuthLoading(false);
@@ -201,8 +203,6 @@ function CatalogManager() {
       viscosity: p.viscosity,
       image: p.image,
       sizes: p.sizes,
-      msds: p.msds,
-      tds: p.tds,
     });
     setSheetOpen(true);
   };
@@ -222,7 +222,6 @@ function CatalogManager() {
 
   const canSave = form.name.trim() && form.category && form.viscosity;
 
-  // 👇 UPDATED: Handles both Creating AND Editing existing products 👇
   const handleSave = async () => {
     if (!form.name.trim() || !form.category || !form.viscosity) {
       alert("Please fill out all required fields marked with an asterisk (*)");
@@ -232,7 +231,6 @@ function CatalogManager() {
     try {
       let publicImageUrl = form.image; 
 
-      // Image upload logic
       if (imageFile) {
         const fileExt = imageFile.name.split('.').pop();
         const fileName = `${Date.now()}.${fileExt}`;
@@ -257,12 +255,9 @@ function CatalogManager() {
         category: form.category,
         image_url: publicImageUrl,
         sizes: form.sizes,
-        msds_link: form.msds,
-        tds_link: form.tds,
       };
 
       if (editingId) {
-        // UPDATE EXISTING PRODUCT
         const { error: dbError } = await supabase
           .from('products')
           .update(productPayload)
@@ -270,7 +265,6 @@ function CatalogManager() {
         if (dbError) throw dbError;
         alert("Product updated successfully!");
       } else {
-        // INSERT NEW PRODUCT
         const { error: dbError } = await supabase
           .from('products')
           .insert([{ ...productPayload, is_in_stock: true }]);
@@ -280,8 +274,8 @@ function CatalogManager() {
 
       setForm(EMPTY_FORM);
       setImageFile(null);
-      setSheetOpen(false); // Close the side panel
-      fetchProducts(); // Refresh the list automatically
+      setSheetOpen(false); 
+      fetchProducts(); 
 
     } catch (error: any) {
       console.error("Save execution error:", error.message);
@@ -308,7 +302,6 @@ function CatalogManager() {
     }
   };
 
-  // 👇 UPDATED: Actually deletes from Supabase Database 👇
   const confirmDelete = async () => {
     if (!deleteId) return;
     try {
@@ -337,7 +330,6 @@ function CatalogManager() {
       </span>
     );
 
-  // --- THE GATEKEEPER ---
   if (authLoading) {
     return <div className="flex h-screen items-center justify-center">Loading secure admin...</div>;
   }
@@ -383,7 +375,6 @@ function CatalogManager() {
       </div>
     );
   }
-  // --- END GATEKEEPER ---
 
   return (
     <AdminShell
@@ -404,7 +395,6 @@ function CatalogManager() {
         </div>
       }
     >
-      {/* Top action bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative sm:w-80">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -420,7 +410,6 @@ function CatalogManager() {
         </Button>
       </div>
 
-      {/* Table card */}
       <div className="rounded-xl border border-border bg-card shadow-card">
         <div className="flex items-center justify-between border-b border-border px-5 py-3">
           <span className="inline-flex items-center gap-2 font-display text-base font-600 text-navy">
@@ -429,7 +418,6 @@ function CatalogManager() {
           <span className="text-sm text-muted-foreground">{filtered.length} products</span>
         </div>
 
-        {/* Desktop table */}
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-sm">
             <thead>
@@ -489,7 +477,6 @@ function CatalogManager() {
           </table>
         </div>
 
-        {/* Mobile cards */}
         <div className="divide-y divide-border md:hidden">
           {filtered.map((p) => (
             <div key={p.id} className="p-4">
@@ -529,7 +516,6 @@ function CatalogManager() {
         )}
       </div>
 
-      {/* Add / Edit slide-out */}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
           <SheetHeader className="border-b border-border px-6 py-4">
@@ -580,7 +566,6 @@ function CatalogManager() {
               </div>
             </div>
 
-            {/* Image upload */}
             <div className="space-y-2">
               <Label>Product Image</Label>
               <input
@@ -629,64 +614,41 @@ function CatalogManager() {
               </div>
             </div>
 
-            {/* Packaging */}
-            <div className="space-y-2">
-              <Label>Available Packaging Sizes</Label>
-              <div className="grid grid-cols-2 gap-2">
-                {PACKAGING_OPTIONS.map((size) => {
-                  const active = form.sizes.includes(size);
-                  return (
-                    <button
-                      key={size}
-                      type="button"
-                      onClick={() => toggleSize(size)}
-                      className={cn(
-                        "flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors",
-                        active
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border bg-background text-foreground hover:border-primary/50",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "grid h-4 w-4 place-items-center rounded border",
-                          active ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40",
-                        )}
-                      >
-                        {active && <span className="text-[10px] leading-none">✓</span>}
-                      </span>
-                      {size}
-                    </button>
-                  );
-                })}
+            {/* THE NEW PACKAGING UI */}
+            <div className="space-y-4">
+              <Label className="text-sm font-600 text-foreground">Available Packaging Sizes</Label>
+              
+              <div className="space-y-5 rounded-lg border border-border/50 bg-muted/10 p-5 dark:bg-black/10 dark:border-white/5">
+                {PACKAGING_GROUPS.map((group) => (
+                  <div key={group.category}>
+                    <h4 className="mb-3 text-xs font-700 uppercase tracking-wider text-muted-foreground">
+                      {group.category}
+                    </h4>
+                    <div className="flex flex-wrap gap-2">
+                      {group.options.map((size) => {
+                        const active = form.sizes.includes(size);
+                        return (
+                          <button
+                            type="button"
+                            key={size}
+                            onClick={() => toggleSize(size)}
+                            className={cn(
+                              "rounded-md border px-3 py-1.5 text-xs font-600 transition-all duration-200",
+                              active
+                                ? "border-accent bg-accent text-accent-foreground shadow-sm dark:border-accent/80 dark:bg-accent/90"
+                                : "border-border bg-background text-muted-foreground hover:border-accent/40 hover:text-foreground dark:border-white/10 dark:bg-transparent dark:hover:bg-white/5"
+                            )}
+                          >
+                            {size}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            {/* Document links */}
-            <div className="space-y-2">
-              <Label htmlFor="p-msds" className="flex items-center gap-1">
-                MSDS Link <ExternalLink className="h-3 w-3 text-muted-foreground" />
-              </Label>
-              <Input
-                id="p-msds"
-                type="url"
-                value={form.msds}
-                onChange={(e) => setForm((f) => ({ ...f, msds: e.target.value }))}
-                placeholder="https://docs.example.com/msds.pdf"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="p-tds" className="flex items-center gap-1">
-                TDS Link <ExternalLink className="h-3 w-3 text-muted-foreground" />
-              </Label>
-              <Input
-                id="p-tds"
-                type="url"
-                value={form.tds}
-                onChange={(e) => setForm((f) => ({ ...f, tds: e.target.value }))}
-                placeholder="https://docs.example.com/tds.pdf"
-              />
-            </div>
           </div>
 
           <SheetFooter className="flex-row gap-3 border-t border-border px-6 py-4">
@@ -700,7 +662,6 @@ function CatalogManager() {
         </SheetContent>
       </Sheet>
 
-      {/* Delete confirmation */}
       <AlertDialog open={!!deleteId} onOpenChange={(o) => !o && setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>

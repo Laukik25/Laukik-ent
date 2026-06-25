@@ -31,10 +31,10 @@ export const Route = createFileRoute("/")({
 });
 
 const STATS = [
-  { value: "20+", label: "Years supplying trade" },
-  { value: "200+", label: "Active workshop accounts" },
-  { value: "24h", label: "Bulk quote turnaround" },
-  { value: "210L", label: "Drum available" },
+  { value: "22+", label: "Years of Our Legacy" },
+  { value: "160+", label: "Years Valvoline Heritage" },
+  { value: "200+", label: "Active Trade Accounts" },
+  { value: "#1", label: "Supplier in Ahilyanagar" }, 
 ];
 
 const FEATURES = [
@@ -57,13 +57,17 @@ function Home() {
         .limit(4);
 
       if (data) {
+        // 👇 THIS IS THE DATA MAPPING LOGIC I UPDATED FOR YOU 👇
+        // It tells the app to grab the new "application" and "benefit" columns from Supabase
         const formattedProducts = data.map((p: any) => ({
           id: p.id,
           name: p.name,
           viscosity: p.viscosity || "",
           line: p.category || "",
           formulation: p.category || "",
-          application: p.category || "",
+          application: p.application || "", // Grabs the application column
+          benefit: p.benefit || "",         // Grabs the benefit column
+          description: p.description || "", 
           image: p.image_url?.startsWith('http') ? p.image_url : `https://ynwvhsbarkdcfeqazlkl.supabase.co/storage/v1/object/public/product-images/${p.image_url}`, 
           sizes: p.sizes || [],
         }));
@@ -99,7 +103,7 @@ function Home() {
               </h1>
               <p className="mt-5 max-w-xl text-base text-navy-foreground/75 sm:text-lg dark:text-muted-foreground">
                 We supply garages, fleets and industrial operators with genuine Valvoline oils by the
-                case, drum and IBC. No carts, no public pricing — just a fast quote and reliable delivery.
+                case and drums. No carts, no public pricing, just a fast quote and reliable delivery.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button asChild variant="hero" size="xl">
@@ -114,7 +118,7 @@ function Home() {
                 </Button>
               </div>
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-navy-foreground/70 dark:text-muted-foreground">
-                {["OEM-approved stock", "Trade accounts welcome", "Fast quote turnaround"].map((t) => (
+                {["Trusted OEM Partners", "Trade accounts welcome", "Fast quote turnaround"].map((t) => (
                   <span key={t} className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4 text-accent" /> {t}
                   </span>
