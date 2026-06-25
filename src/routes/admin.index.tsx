@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "../lib/supabase";
-import { Inbox, Search, TrendingUp, Phone, Clock, CheckCircle2, FileText, Printer, X, Trash2 } from "lucide-react";
+import { Inbox, Search, TrendingUp, Phone, Clock, CheckCircle2, FileText, Printer, X, Trash2, Plus, Minus } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,10 +42,23 @@ function AdminPage() {
   const [filter, setFilter] = useState<Status | "All">("All");
   const [leads, setLeads] = useState<any[]>([]);
 
-  // QUOTE GENERATOR STATE
+  // Quote Generator State
   const [quotingLead, setQuotingLead] = useState<any>(null);
-  const [quotePrice, setQuotePrice] = useState("");
+  const [quoteItems, setQuoteItems] = useState([{ desc: "", qty: "", price: "" }]);
   const [quoteNotes, setQuoteNotes] = useState("Price includes standard delivery within city limits. GST extra as applicable. Quote valid for 15 days.");
+
+  // Line item handlers
+  const addItem = () => setQuoteItems([...quoteItems, { desc: "", qty: "", price: "" }]);
+  const updateItem = (index: number, field: string, value: string) => {
+    const newItems = [...quoteItems];
+    newItems[index] = { ...newItems[index], [field]: value };
+    setQuoteItems(newItems);
+  };
+  const removeItem = (index: number) => {
+    if (quoteItems.length > 1) {
+      setQuoteItems(quoteItems.filter((_, i) => i !== index));
+    }
+  };
 
   useEffect(() => {
     const fetchLeads = async () => {
@@ -99,116 +112,162 @@ function AdminPage() {
     { label: "Conversion", value: leads.length ? `${Math.round((leads.filter(l => l.status === "Won").length / leads.length) * 100)}%` : "0%", icon: TrendingUp, tone: "text-navy" },
   ];
 
+  // ==========================================
+  // VIEW 1: THE PDF QUOTE GENERATOR (FULL SCREEN)
+  // ==========================================
   if (quotingLead) {
     return (
-      <div className="min-h-screen bg-muted/40 p-4 sm:p-8 flex justify-center print:bg-white print:p-0 print:block">
-        <div className="w-full max-w-6xl flex flex-col lg:flex-row gap-6 print:block print:max-w-none print:gap-0">
-          
-          <div className="w-full lg:w-1/3 bg-card p-6 rounded-2xl shadow-card border border-border h-fit print:hidden">
-            <div className="flex items-center justify-between mb-6 border-b border-border pb-4">
-              <h3 className="font-display text-lg font-700 text-navy flex items-center gap-2">
-                <FileText className="h-5 w-5 text-accent" /> Build Quote
-              </h3>
-              <button onClick={() => setQuotingLead(null)} className="p-2 bg-muted rounded-full hover:bg-muted-foreground/20 transition-colors">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <>
+        <div className="min-h-screen bg-muted/40 p-4 sm:p-8 flex justify-center print:bg-white print:p-0 print:block print:min-h-0">
+          <div className="w-full max-w-6xl flex flex-col lg:flex-row gap-6 print:block print:w-full print:m-0 print:gap-0">
             
-            <div className="space-y-5">
-              <div>
-                <label className="text-sm font-600 text-navy">Pricing & Products Offered</label>
-                {/* Replace your existing quotePrice textarea with this one */}
-<textarea
-  value={quotePrice}
-  onChange={(e) => setQuotePrice(e.target.value)}
-  className="w-full mt-1.5 border border-input rounded-md p-3 text-sm h-40 bg-background focus:outline-none focus:ring-2 focus:ring-accent"
-  placeholder="Enter items in this format:&#10;Valvoline 15W40 | 2 Drums | ₹12,000&#10;Valvoline 20W50 | 1 Drum | ₹8,500"
-/>
-              </div>
-              <div>
-                <label className="text-sm font-600 text-navy">Terms & Conditions</label>
-                <textarea
-                  value={quoteNotes}
-                  onChange={(e) => setQuoteNotes(e.target.value)}
-                  className="w-full mt-1.5 border border-input rounded-md p-3 text-sm h-24 bg-background focus:outline-none focus:ring-2 focus:ring-accent"
-                />
+            {/* CONTROLS (Hidden when printing) */}
+            <div className="w-full lg:w-1/3 bg-card p-6 rounded-2xl shadow-card border border-border h-fit print:hidden dark:bg-card dark:border-white/10">
+              <div className="flex items-center justify-between mb-6 border-b border-border pb-4 dark:border-white/10">
+                <h3 className="font-display text-lg font-700 text-navy flex items-center gap-2 dark:text-foreground">
+                  <FileText className="h-5 w-5 text-accent"/> Build Quote
+                </h3>
+                <button onClick={() => setQuotingLead(null)} className="p-2 bg-muted rounded-full hover:bg-muted-foreground/20 transition-colors dark:bg-white/10 dark:hover:bg-white/20">
+                  <X className="w-4 h-4 dark:text-white"/>
+                </button>
               </div>
               
-              <Button onClick={() => window.print()} variant="accent" className="w-full mt-6 flex items-center gap-2 h-12">
-                <Printer className="w-4 h-4" /> Save as PDF / Print
-              </Button>
-            </div>
-          </div>
-
-          <div className="w-full lg:w-2/3 flex justify-center print:block print:w-full">
-            <div className="w-full max-w-[210mm] min-h-[297mm] bg-white p-10 sm:p-14 shadow-elevated rounded-lg print:shadow-none print:p-0 print:rounded-none flex flex-col">
-              
-              <div className="border-b-2 border-navy pb-6 mb-8 flex justify-between items-start">
+              <div className="space-y-6">
                 <div>
-                  <h1 className="text-3xl font-display font-900 text-navy uppercase tracking-wider">Laukik Enterprises</h1>
-                  <p className="text-sm font-600 text-muted-foreground mt-1">Authorized Wholesale Distributor</p>
-                  <p className="text-sm text-muted-foreground">Ahilyanagar, Maharashtra</p>
+                  <label className="text-sm font-600 text-navy mb-3 block dark:text-foreground">Line Items</label>
+                  <div className="space-y-3">
+                    {quoteItems.map((item, index) => (
+                      <div key={index} className="flex gap-2 items-start bg-muted/30 p-2 rounded-md border border-border/50 dark:bg-black/20 dark:border-white/5">
+                        <div className="flex-1 space-y-2">
+                          <input
+                            placeholder="Product name (e.g. 15W40 Drum)"
+                            value={item.desc}
+                            onChange={(e) => updateItem(index, 'desc', e.target.value)}
+                            className="w-full border border-input rounded p-2 text-xs bg-background focus:ring-1 focus:ring-accent dark:bg-black/40 dark:border-white/10 dark:text-white"
+                          />
+                          <div className="flex gap-2">
+                            <input
+                              placeholder="Qty"
+                              value={item.qty}
+                              onChange={(e) => updateItem(index, 'qty', e.target.value)}
+                              className="w-1/3 border border-input rounded p-2 text-xs bg-background focus:ring-1 focus:ring-accent dark:bg-black/40 dark:border-white/10 dark:text-white"
+                            />
+                            <input
+                              placeholder="Price"
+                              value={item.price}
+                              onChange={(e) => updateItem(index, 'price', e.target.value)}
+                              className="w-2/3 border border-input rounded p-2 text-xs bg-background focus:ring-1 focus:ring-accent dark:bg-black/40 dark:border-white/10 dark:text-white"
+                            />
+                          </div>
+                        </div>
+                        <button 
+                          onClick={() => removeItem(index)}
+                          className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded mt-1 transition-colors"
+                        >
+                          <Minus className="w-4 h-4"/>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <Button onClick={addItem} variant="outline" size="sm" className="w-full mt-3 border-dashed dark:border-white/20 dark:hover:bg-white/5">
+                    <Plus className="w-4 h-4 mr-2"/> Add Item
+                  </Button>
                 </div>
-                <div className="text-right">
-                  <h2 className="text-2xl font-bold text-accent tracking-widest uppercase">Quotation</h2>
-                  <p className="text-sm text-muted-foreground mt-2 font-medium">Date: {new Date().toLocaleDateString('en-IN')}</p>
-                  <p className="text-sm text-muted-foreground uppercase">Ref: LE-{quotingLead.id?.slice(0,6) || "NEW"}</p>
-                </div>
-              </div>
 
-              <div className="mb-10 grid grid-cols-2 gap-8">
                 <div>
-                  <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Prepared For:</h3>
-                  <p className="font-bold text-lg text-navy">{quotingLead.business}</p>
-                  <p className="text-foreground font-medium">Attn: {quotingLead.contact}</p>
-                  <p className="text-foreground">{quotingLead.phone}</p>
-                  {quotingLead.email && <p className="text-foreground">{quotingLead.email}</p>}
+                  <label className="text-sm font-600 text-navy block mb-1.5 dark:text-foreground">Terms & Conditions</label>
+                  <textarea
+                    value={quoteNotes}
+                    onChange={(e) => setQuoteNotes(e.target.value)}
+                    className="w-full border border-input rounded-md p-3 text-sm h-24 bg-background focus:outline-none focus:ring-2 focus:ring-accent dark:bg-black/20 dark:border-white/10 dark:text-white"
+                  />
                 </div>
-                <div className="bg-muted/30 p-4 rounded-lg print:border print:border-border print:bg-transparent">
-                  <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Customer Request:</h3>
-                  <p className="text-sm text-foreground whitespace-pre-wrap">{quotingLead.needs || "Standard bulk supply enquiry."}</p>
-                </div>
-              </div>
-
-             {/* Replace the current "Proposed Supply & Pricing" section with this cleaner table-based version */}
-<div className="mb-12 flex-1">
-  <h3 className="text-sm font-bold text-navy border-b border-border pb-2 mb-4 uppercase tracking-wider">Proposed Supply & Pricing</h3>
-  
-  {/* The Table Layout */}
-  <table className="w-full text-left text-sm border-collapse">
-    <thead>
-      <tr className="border-b border-border">
-        <th className="py-2 text-muted-foreground font-600">Product</th>
-        <th className="py-2 text-muted-foreground font-600 text-right">Qty</th>
-        <th className="py-2 text-muted-foreground font-600 text-right">Price(per piece)</th>
-      </tr>
-    </thead>
-    <tbody>
-      {quotePrice.split('\n').map((line, i) => (
-        <tr key={i} className="border-b border-border/50">
-          <td className="py-3 text-navy font-medium">{line.split('|')[0]?.trim() || '-'}</td>
-          <td className="py-3 text-right">{line.split('|')[1]?.trim() || '-'}</td>
-          <td className="py-3 text-right font-bold">{line.split('|')[2]?.trim() || '-'}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-  <p className="mt-4 text-xs italic text-muted-foreground">
-    *Format your input in the control panel as: Product Name | Qty | Price (separated by |)
-  </p>
-</div>
-
-              <div className="mt-auto pt-8 border-t border-border">
-                <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Terms & Conditions</h3>
-                <p className="text-xs text-muted-foreground whitespace-pre-wrap leading-relaxed">{quoteNotes}</p>
+                
+                <Button onClick={() => window.print()} variant="accent" className="w-full flex items-center gap-2 h-12 shadow-lg">
+                  <Printer className="w-4 h-4"/> Save as PDF / Print
+                </Button>
               </div>
             </div>
+
+            {/* PDF DOCUMENT (Visible when printing) */}
+            <div className="w-full lg:w-2/3 flex justify-center print:block print:w-full">
+              {/* THE FIX: Added id="printable-quote" right here so the CSS knows what to print! */}
+              <div id="printable-quote" className="w-full max-w-[210mm] min-h-[297mm] bg-white text-black p-10 sm:p-14 shadow-elevated rounded-lg print:shadow-none print:p-12 print:rounded-none print:max-w-none print:w-full flex flex-col">
+                
+                <div className="border-b-2 border-black pb-6 mb-8 flex justify-between items-start">
+                  <div>
+                    <h1 className="text-3xl font-display font-900 text-black uppercase tracking-wider">Laukik Enterprises</h1>
+                    <p className="text-sm font-600 text-gray-600 mt-1">Authorized Wholesale Distributor</p>
+                    <p className="text-sm text-gray-600">Ahilyanagar, Maharashtra</p>
+                  </div>
+                  <div className="text-right">
+                    <h2 className="text-2xl font-bold text-gray-800 tracking-widest uppercase">Quotation</h2>
+                    <p className="text-sm text-gray-500 mt-2 font-medium">Date: {new Date().toLocaleDateString('en-IN')}</p>
+                    <p className="text-sm text-gray-500 uppercase">Ref: LE-{quotingLead.id?.slice(0,6) || "NEW"}</p>
+                  </div>
+                </div>
+
+                <div className="mb-10 grid grid-cols-2 gap-8">
+                  <div>
+                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Prepared For:</h3>
+                    <p className="font-bold text-lg text-black">{quotingLead.business}</p>
+                    <p className="text-black font-medium">Attn: {quotingLead.contact}</p>
+                    <p className="text-black">{quotingLead.phone}</p>
+                    {quotingLead.email && <p className="text-black">{quotingLead.email}</p>}
+                  </div>
+                  
+                  <div className="bg-gray-50 p-4 rounded-lg print:border print:border-gray-200 print:bg-transparent">
+                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Supplier & Payment Details:</h3>
+                    <div className="space-y-1">
+                      <p className="text-sm text-black"><span className="font-bold">Bank:</span> [Your Bank Name]</p>
+                      <p className="text-sm text-black"><span className="font-bold">A/C No:</span> [Your Account Number]</p>
+                      <p className="text-sm text-black"><span className="font-bold">IFSC:</span> [Your IFSC Code]</p>
+                      <p className="text-sm text-black pt-1 mt-1 border-t border-gray-200 print:border-gray-300">
+                        <span className="font-bold">GSTIN:</span> 
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mb-12 flex-1">
+                  <h3 className="text-sm font-bold text-black border-b border-gray-200 pb-2 mb-4 uppercase tracking-wider">Proposed Supply & Pricing</h3>
+                  
+                  <table className="w-full text-left text-sm border-collapse">
+                    <thead>
+                      <tr className="border-b-2 border-gray-300">
+                        <th className="py-2 text-gray-500 font-bold uppercase tracking-wider text-xs">Product Description</th>
+                        <th className="py-2 text-gray-500 font-bold uppercase tracking-wider text-xs text-center w-24">Qty</th>
+                        <th className="py-2 text-gray-500 font-bold uppercase tracking-wider text-xs text-right w-32">Price</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {quoteItems.map((item, index) => (
+                        <tr key={index} className="border-b border-gray-100">
+                          <td className="py-3 text-black font-medium">{item.desc || <span className="text-transparent">.</span>}</td>
+                          <td className="py-3 text-black text-center">{item.qty}</td>
+                          <td className="py-3 text-black text-right font-bold">{item.price}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="mt-auto pt-8 border-t border-gray-200">
+                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Terms & Conditions</h3>
+                  <p className="text-xs text-gray-600 whitespace-pre-wrap leading-relaxed">{quoteNotes}</p>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
-      </div>
+      </>
     );
   }
 
+  // ==========================================
+  // VIEW 2: THE NORMAL DASHBOARD
+  // ==========================================
   return (
     <AdminShell title="Lead Inbox" subtitle="Manage incoming bulk pricing enquiries">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -241,7 +300,6 @@ function AdminPage() {
                 onClick={() => setFilter(f)}
                 className={cn(
                   "rounded-md px-3 py-1.5 text-xs font-600 transition-colors",
-                  /* THE FIX: Replaced the clashing background colors with beautiful dark mode overrides */
                   filter === f 
                     ? "bg-navy text-navy-foreground dark:bg-white/20 dark:text-white" 
                     : "bg-secondary text-muted-foreground hover:text-foreground dark:bg-white/5 dark:text-muted-foreground dark:hover:text-white dark:hover:bg-white/10",

@@ -1,3 +1,9 @@
+# Allow all web crawlers
 User-agent: *
 Allow: /
-Disallow: /admin
+
+# Block the admin panel from showing up in Google Search
+Disallow: /admin/
+
+# Point to your sitemap
+Sitemap: https://your-vercel-domain.vercel.app/sitemap.xml

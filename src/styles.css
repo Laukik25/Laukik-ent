@@ -207,3 +207,43 @@
     margin: 1cm;
   }
 }
+/* Paste this at the absolute bottom of styles.css */
+
+@media print {
+  /* 1. Nuke the React root constraints so the page can actually expand */
+  html, body, #root {
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+    background-color: white !important;
+    display: block !important;
+  }
+
+  /* 2. Hide literally everything on the screen... */
+  body * {
+    visibility: hidden;
+  }
+
+  /* 3. ...Except the specific quote document! */
+  #printable-quote, #printable-quote * {
+    visibility: visible;
+    color: black !important; /* Forces black ink, destroying the Dark Mode blank page bug */
+  }
+
+  /* 4. Rip the quote out of the UI and pin it to the top-left of the paper */
+  #printable-quote {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  /* 5. Kill the browser's default dates and localhost URLs */
+  @page {
+    margin: 0.5cm;
+  }
+}
